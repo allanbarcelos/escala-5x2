@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+/* Semantic colours: components use bg-surface, text-muted, border-line... and dark mode
+   follows the system through these variables. */
+@theme inline {
+  --color-canvas: var(--app-bg);
+  --color-surface: var(--app-surface);
+  --color-surface-2: var(--app-surface-2);
+  --color-ink: var(--app-text);
+  --color-muted: var(--app-muted);
+  --color-line: var(--app-border);
+  --color-brand: var(--app-brand);
+  --color-brand-strong: var(--app-brand-strong);
+  --color-brand-soft: var(--app-brand-soft);
+  --color-on-brand: var(--app-on-brand);
+  --color-focus: var(--app-focus);
+  --color-danger: var(--app-danger);
+  --color-danger-soft: var(--app-danger-soft);
+  --color-warn: var(--app-warn);
+  --color-warn-soft: var(--app-warn-soft);
+  --color-ok: var(--app-ok);
+  --color-ok-soft: var(--app-ok-soft);
+  --color-info: var(--app-info);
+  --color-info-soft: var(--app-info-soft);
+  --color-hero: var(--app-hero);
+  --color-hero-2: var(--app-hero-2);
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@theme {
+  --animate-fade-in: fade-in .25s ease-out both;
+  --animate-slide-up: slide-up .3s ease-out both;
+  --animate-pop: pop .35s ease-out both;
+  @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes slide-up { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+  @keyframes pop { 0% { transform: scale(.96); opacity: .6 } 100% { transform: none; opacity: 1 } }
+}
+
+/* Contrast checked for WCAG AA (4.5:1 for text) on surface and canvas, light and dark. */
+:root {
+  --app-bg: #f5f7fa;
+  --app-surface: #ffffff;
+  --app-surface-2: #eef1f6;
+  --app-text: #141a24;
+  --app-muted: #4a5568;
+  --app-border: #cfd6e2;
+  --app-brand: #1d4f91;
+  --app-brand-strong: #153a6b;
+  --app-brand-soft: #e2ebf8;
+  --app-on-brand: #ffffff;
+  --app-focus: #b45309;
+  --app-danger: #b42318;
+  --app-danger-soft: #fdecea;
+  --app-warn: #8a5a00;
+  --app-warn-soft: #fff3d6;
+  --app-ok: #17663f;
+  --app-ok-soft: #e2f4ea;
+  --app-info: #1d4f91;
+  --app-info-soft: #e7eefa;
+  --app-hero: #153a6b;
+  --app-hero-2: #1d4f91;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --app-bg: #0d1118;
+    --app-surface: #151b25;
+    --app-surface-2: #1c2431;
+    --app-text: #e8edf5;
+    --app-muted: #a9b4c6;
+    --app-border: #2f3a4b;
+    --app-brand: #8db8f2;
+    --app-brand-strong: #b3d0f7;
+    --app-brand-soft: #18294a;
+    --app-on-brand: #0d1118;
+    --app-focus: #fbbf24;
+    --app-danger: #ff9b8f;
+    --app-danger-soft: #3a1c1a;
+    --app-warn: #f5c66b;
+    --app-warn-soft: #33270e;
+    --app-ok: #6fd6a0;
+    --app-ok-soft: #12301f;
+    --app-info: #8db8f2;
+    --app-info-soft: #172338;
+    --app-hero: #13284a;
+    --app-hero-2: #1d3f72;
+    color-scheme: dark;
+  }
+}
+
+@layer base {
+  html { scroll-padding-top: 5rem; }
+  body { @apply bg-canvas text-ink font-sans antialiased leading-relaxed min-w-80; }
+  h1, h2, h3 { @apply leading-tight font-bold; }
+  a { @apply text-brand underline decoration-1 underline-offset-2 hover:text-brand-strong hover:decoration-2; }
+  :focus-visible { outline: 3px solid var(--app-focus); outline-offset: 2px; border-radius: 6px; }
+  [tabindex="-1"]:focus { outline: none; }
+  select { @apply appearance-none bg-no-repeat pr-10; background-image: linear-gradient(45deg, transparent 50%, var(--app-muted) 50%), linear-gradient(135deg, var(--app-muted) 50%, transparent 50%); background-position: calc(100% - 19px) 50%, calc(100% - 14px) 50%; background-size: 5px 5px, 5px 5px; }
+  dialog::backdrop { background: rgb(0 0 0 / 45%); }
+}
+
+@layer components {
+  .card { @apply bg-surface border border-line rounded-2xl shadow-sm p-5 sm:p-6; }
+  .btn { @apply inline-flex items-center justify-center gap-2 font-semibold rounded-xl border-2 border-transparent px-5 min-h-11 cursor-pointer transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-primary { @apply bg-brand text-on-brand hover:bg-brand-strong; }
+  .btn-ghost { @apply bg-surface border-line text-ink hover:border-brand; }
+  .btn-danger { @apply bg-surface border-line text-danger hover:border-danger; }
+  .btn-sm { @apply min-h-10 px-3.5 text-sm rounded-lg; }
+  .input { @apply w-full min-h-11 rounded-xl border-2 border-line bg-surface text-ink px-3 py-2 text-base transition-colors hover:border-brand focus:border-focus disabled:opacity-50; }
+  .label { @apply font-semibold; }
+  .hint { @apply text-sm text-muted m-0; }
+  .panel { @apply grid gap-4 rounded-2xl border border-line bg-surface-2 p-4 sm:p-5; }
+  .panel > legend { @apply float-left w-full font-bold text-lg mb-1; }
+  .panel > legend + * { clear: both; }
+  .badge { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold; }
+}
+
+@layer utilities {
+  .tabular { font-variant-numeric: tabular-nums; }
+  .hatched { background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--app-surface-2) 6px 12px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  @page { size: landscape; margin: 10mm; }
+  .no-print { display: none !important; }
+  body { background: #fff; color: #000; }
+  .card { box-shadow: none; border: 0; padding: 0; }
+  .print-break { break-inside: avoid; }
+}

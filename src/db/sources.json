@@ -1,0 +1,128 @@
+{
+  "sources": [
+    {
+      "id": "ec141",
+      "title": "Emenda Constitucional nº 141/2026 — fim da escala 6x1: jornada de até 42 horas a partir de 16/12/2026 e de até 40 horas a partir de 16/12/2027, com dois repousos semanais remunerados",
+      "short": "EC 141/2026",
+      "org": "Presidência da República",
+      "url": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc141.htm"
+    },
+    {
+      "id": "constitution",
+      "title": "Constituição Federal, art. 7º — duração do trabalho (XIII), turnos ininterruptos de revezamento (XIV), repouso semanal (XV) e horas extras com adicional de 50% (XVI)",
+      "short": "CF, art. 7º",
+      "org": "Presidência da República",
+      "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"
+    },
+    {
+      "id": "clt",
+      "title": "CLT — horas extras e banco de horas (art. 59), 12x36 (art. 59-A), intervalos (arts. 66 e 71) e trabalho noturno (art. 73)",
+      "short": "CLT",
+      "org": "Presidência da República",
+      "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+    },
+    {
+      "id": "decree13173",
+      "title": "Decreto nº 13.173/2026 — divisores de 210 e 200 horas, turnos de revezamento de 6 horas e compensação na 12x36",
+      "short": "Decreto 13.173/2026",
+      "org": "Presidência da República",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d13173.htm"
+    },
+    {
+      "id": "portaria2041",
+      "title": "Portaria MTE nº 2.041/2026 — dois repousos de 24 horas e rodízio de domingos (comércio a cada 3 semanas, demais atividades a cada 4)",
+      "short": "Portaria MTE 2.041/2026",
+      "org": "Ministério do Trabalho e Emprego",
+      "url": "https://www.in.gov.br/consulta"
+    },
+    {
+      "id": "portaria2141",
+      "title": "Portaria MTE nº 2.141/2026 — escalas de quem trabalha longe da base (viagem longa, embarcados, mineração) e teleatendimento",
+      "short": "Portaria MTE 2.141/2026",
+      "org": "Ministério do Trabalho e Emprego",
+      "url": "https://www.in.gov.br/consulta"
+    },
+    {
+      "id": "stf",
+      "title": "STF — ADIs 8041 e 8042: distribuição das 42 horas em 5 dias de até 8h24 durante a transição",
+      "short": "STF, ADIs 8041/8042",
+      "org": "Supremo Tribunal Federal",
+      "url": "https://portal.stf.jus.br/"
+    },
+    {
+      "id": "dsrLaw",
+      "title": "Lei nº 605/1949 — repouso semanal remunerado, preferencialmente aos domingos",
+      "short": "Lei 605/1949",
+      "org": "Presidência da República",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/l0605.htm"
+    },
+    {
+      "id": "lei10101",
+      "title": "Lei nº 10.101/2000, art. 6º — trabalho aos domingos no comércio e folga coincidente com o domingo ao menos uma vez a cada 3 semanas",
+      "short": "Lei 10.101/2000",
+      "org": "Presidência da República",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/l10101.htm"
+    },
+    {
+      "id": "nr17",
+      "title": "NR-17, Anexo II — trabalho em teleatendimento/telemarketing: 6 horas por dia e 36 horas por semana, com pausas",
+      "short": "NR-17, Anexo II",
+      "org": "Ministério do Trabalho e Emprego",
+      "url": "https://www.gov.br/trabalho-e-emprego/pt-br"
+    },
+    {
+      "id": "driversLaw",
+      "title": "Lei nº 13.103/2015 — jornada e descanso do motorista profissional",
+      "short": "Lei 13.103/2015",
+      "org": "Presidência da República",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13103.htm"
+    },
+    {
+      "id": "ruralLaw",
+      "title": "Lei nº 5.889/1973 — trabalho rural (noturno das 21h às 5h na lavoura e das 20h às 4h na pecuária, adicional de 25%)",
+      "short": "Lei 5.889/1973",
+      "org": "Presidência da República",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/l5889.htm"
+    },
+    {
+      "id": "domesticLaw",
+      "title": "Lei Complementar nº 150/2015 — contrato de trabalho doméstico, compensação por acordo escrito e registro de jornada",
+      "short": "LC 150/2015",
+      "org": "Presidência da República",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp150.htm"
+    },
+    {
+      "id": "nursingLaw",
+      "title": "Lei nº 14.434/2022 — piso salarial da enfermagem",
+      "short": "Lei 14.434/2022",
+      "org": "Presidência da República",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/lei/l14434.htm"
+    },
+    {
+      "id": "pharmacyLaw",
+      "title": "Lei nº 13.021/2014 — presença de farmacêutico durante todo o horário de funcionamento",
+      "short": "Lei 13.021/2014",
+      "org": "Presidência da República",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l13021.htm"
+    },
+    {
+      "id": "teachersLaw",
+      "title": "CLT, arts. 317 a 323 — regras próprias dos professores",
+      "short": "CLT, arts. 317–323",
+      "org": "Presidência da República",
+      "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
+    },
+    {
+      "id": "mediador",
+      "title": "Sistema Mediador — consulta de convenções e acordos coletivos registrados",
+      "short": "Sistema Mediador",
+      "org": "Ministério do Trabalho e Emprego",
+      "url": "https://www3.mte.gov.br/sistemas/mediador/"
+    }
+  ],
+  "groups": [
+    { "title": "Fim da escala 6x1", "ids": ["ec141", "constitution", "decree13173", "portaria2041", "portaria2141", "stf"] },
+    { "title": "Jornada, intervalos e descansos", "ids": ["clt", "dsrLaw", "lei10101", "mediador"] },
+    { "title": "Regras de categorias", "ids": ["nr17", "driversLaw", "ruralLaw", "domesticLaw", "nursingLaw", "pharmacyLaw", "teachersLaw"] }
+  ]
+}

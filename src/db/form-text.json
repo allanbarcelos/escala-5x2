@@ -1,0 +1,114 @@
+{
+  "steps": {
+    "sector": {
+      "title": "Ramo",
+      "heading": "Qual é o ramo da sua empresa?",
+      "intro": "O ramo define o rodízio de domingos, as escalas permitidas e as regras próprias da categoria. Os horários e funções sugeridos podem ser ajustados no passo seguinte."
+    },
+    "operation": {
+      "title": "Funcionamento",
+      "heading": "Quando a empresa funciona e quantas pessoas precisa?",
+      "intro": "Marque os dias e horários de funcionamento e, para cada função, quantas pessoas precisam estar presentes ao mesmo tempo."
+    },
+    "team": {
+      "title": "Funcionários",
+      "heading": "Cadastre a sua equipe",
+      "intro": "Informe quem trabalha em cada função. O salário é opcional e serve só para estimar o custo das horas extras."
+    },
+    "schedule": {
+      "title": "Escala",
+      "heading": "Sua escala",
+      "intro": "Escala montada para reduzir ao máximo as horas extras, respeitando os repousos, o rodízio de domingos e os limites de jornada."
+    }
+  },
+  "days": {
+    "short": [
+      "Seg",
+      "Ter",
+      "Qua",
+      "Qui",
+      "Sex",
+      "Sáb",
+      "Dom"
+    ],
+    "long": [
+      "Segunda-feira",
+      "Terça-feira",
+      "Quarta-feira",
+      "Quinta-feira",
+      "Sexta-feira",
+      "Sábado",
+      "Domingo"
+    ]
+  },
+  "shiftPreferences": [
+    {
+      "value": "any",
+      "label": "Qualquer turno"
+    },
+    {
+      "value": "early",
+      "label": "Prefere o primeiro turno (abertura)"
+    },
+    {
+      "value": "late",
+      "label": "Prefere o último turno (fechamento)"
+    }
+  ],
+  "spreadsheet": {
+    "sheets": {
+      "instructions": "Instruções",
+      "employees": "Funcionários",
+      "roles": "Funções",
+      "hours": "Funcionamento",
+      "company": "Empresa",
+      "schedule": "Escala",
+      "coverage": "Cobertura",
+      "summary": "Resumo"
+    },
+    "employeeColumns": {
+      "name": "Nome ou apelido",
+      "role": "Função",
+      "weeklyHours": "Jornada semanal (horas)",
+      "salary": "Salário mensal (R$)",
+      "shift": "Turno preferido",
+      "fixedRest": "Folga fixa",
+      "unavailable": "Não pode trabalhar"
+    },
+    "roleColumns": {
+      "name": "Função",
+      "minStaff": "Mínimo de pessoas ao mesmo tempo"
+    },
+    "hoursColumns": {
+      "day": "Dia",
+      "open": "Abre?",
+      "from": "Abertura (HH:MM)",
+      "to": "Fechamento (HH:MM)"
+    },
+    "companyColumns": {
+      "field": "Campo",
+      "value": "Valor",
+      "sector": "Ramo",
+      "activity": "Atividade",
+      "regime": "Escala"
+    },
+    "yes": "Sim",
+    "no": "Não",
+    "noFixedRest": "Nenhuma",
+    "shiftLabels": {
+      "any": "Qualquer",
+      "early": "Abertura",
+      "late": "Fechamento"
+    },
+    "instructions": [
+      "Modelo de cadastro do Escala 5x2",
+      "1. Na aba Funções, liste as funções e quantas pessoas de cada uma precisam estar presentes ao mesmo tempo.",
+      "2. Na aba Funcionários, preencha uma linha por pessoa. Nome e Função são obrigatórios; o resto é opcional.",
+      "3. Função, Turno preferido, Folga fixa e os dias em que não pode trabalhar têm listas: escolha um valor da lista.",
+      "4. Jornada semanal em horas (ex.: 42 ou 36,5). Em branco, vale o limite legal. Salário só serve para estimar o custo da hora extra.",
+      "5. Na aba Funcionamento, marque Sim nos dias abertos e informe os horários como 08:00. Para 24 horas, repita o horário (07:00 e 07:00).",
+      "6. Salve o arquivo e use Importar planilha no site. A planilha é lida no seu navegador: nenhum dado é enviado a servidor.",
+      "Não mude os nomes das abas nem a ordem das colunas."
+    ]
+  }
+}

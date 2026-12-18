@@ -1,0 +1,54 @@
+{
+  "notes": "Regras gerais de duração do trabalho. Cada tabela é versionada por validFrom/validTo (inclusive). Minutos em todos os campos *Minutes.",
+  "workweek": [
+    {
+      "validTo": "2026-12-15",
+      "label": "44 horas semanais (regra anterior à EC 141/2026)",
+      "weeklyHours": 44,
+      "dailyMinutes": 480,
+      "restDaysPerWeek": 1,
+      "divisor": 220,
+      "source": "constitution"
+    },
+    {
+      "validFrom": "2026-12-16",
+      "validTo": "2027-12-15",
+      "label": "1ª etapa da EC 141/2026: até 42 horas semanais e 2 repousos",
+      "weeklyHours": 42,
+      "dailyMinutes": 504,
+      "restDaysPerWeek": 2,
+      "divisor": 210,
+      "transitional": true,
+      "source": "ec141"
+    },
+    {
+      "validFrom": "2027-12-16",
+      "label": "Etapa final da EC 141/2026: até 40 horas semanais e 2 repousos",
+      "weeklyHours": 40,
+      "dailyMinutes": 480,
+      "restDaysPerWeek": 2,
+      "divisor": 200,
+      "source": "ec141"
+    }
+  ],
+  "overtime": [
+    { "maxDailyMinutes": 120, "premium": 0.5, "source": "clt" }
+  ],
+  "breaks": [
+    {
+      "interShiftMinutes": 660,
+      "intraShift": [
+        { "overMinutes": 360, "breakMinutes": 60 },
+        { "overMinutes": 240, "breakMinutes": 15 }
+      ],
+      "source": "clt"
+    }
+  ],
+  "sundayRotation": [
+    { "validTo": "2026-12-15", "defaultWeeks": 7, "source": "dsrLaw" },
+    { "validFrom": "2026-12-16", "defaultWeeks": 4, "source": "portaria2041" }
+  ],
+  "nightWork": [
+    { "startMinute": 1320, "endMinute": 300, "premium": 0.2, "reducedHourMinutes": 52.5, "source": "clt" }
+  ]
+}

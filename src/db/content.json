@@ -1,0 +1,209 @@
+{
+  "labels": {
+    "skipToCalculator": "Pular para o montador de escala",
+    "navAria": "Seções da página",
+    "navCalculator": "Montar escala",
+    "navRules": "O que diz a lei",
+    "navMethod": "Como calculamos",
+    "navSources": "Fontes oficiais",
+    "footerTagline": "Monte a escala 5x2 da sua equipe com as regras da EC 141/2026, sem hora extra desnecessária. Os dados dos funcionários ficam só no seu navegador.",
+    "footerNavTitle": "Navegação",
+    "footerProjectTitle": "Projeto",
+    "footerRepository": "Código-fonte no GitHub",
+    "footerIssues": "Reportar um problema",
+    "footerReview": "Regras revisadas em {{date}}",
+    "footerDevelopedBy": "Developed by",
+    "severity_error": "Fora da lei",
+    "severity_warning": "Atenção",
+    "severity_info": "Para saber"
+  },
+  "callouts": [
+    {
+      "id": "privacy",
+      "tone": "privacy",
+      "title": "Seus dados não saem deste computador",
+      "text": "O cadastro dos funcionários fica **somente no armazenamento local deste navegador** (localStorage). Nada é enviado, salvo ou copiado para nenhum servidor: o site não tem banco de dados, não tem login e não usa cookies de rastreamento. Se você limpar os dados do navegador, usar outro aparelho ou uma janela anônima, o cadastro não estará lá. Para guardar uma cópia, use **Exportar cadastro (.xlsx)** e guarde a planilha onde preferir."
+    },
+    {
+      "id": "regime5x2",
+      "tone": "info",
+      "title": "Como funciona a 5x2",
+      "items": [
+        {
+          "text": "Cada funcionário trabalha **5 dias** e tem **{{restDays}} repousos** por semana, de 24 horas cada. Os repousos não precisam ser seguidos, mas a escala tenta deixá-los juntos."
+        },
+        {
+          "text": "Limite de **{{weeklyHours}} horas por semana** e **{{daily}} por dia**, sem contar o intervalo."
+        },
+        {
+          "text": "Se a empresa abre mais de 5 dias, as folgas giram entre a equipe, e um dos repousos deve cair no domingo ao menos a cada **{{sundayWeeks}} semanas**."
+        }
+      ]
+    },
+    {
+      "id": "regime12x36",
+      "tone": "warning",
+      "title": "12x36 exige acordo escrito",
+      "text": "A 12x36 só vale com acordo individual escrito, convenção ou acordo coletivo ([CLT, art. 59-A](source:clt)). Ela dá, em média, **42 horas por semana** (12 h × 3,5 plantões). Quando o limite for de 40 horas, o que passar dele na média do mês deve ser compensado ou pago como hora extra ([Decreto 13.173/2026](source:decree13173)). Plantões noturnos têm adicional noturno."
+    },
+    {
+      "id": "regimeRevezamento",
+      "tone": "info",
+      "title": "Turnos de revezamento",
+      "text": "Na operação contínua com turnos que se alternam, a jornada é de **6 horas por dia** ([CF, art. 7º, XIV](source:constitution)), salvo negociação coletiva, com os 2 repousos semanais. O dia fica dividido em 4 turnos de 6 horas. Para turnos de 8 horas, é preciso norma coletiva: escolha a 5x2 nesse caso."
+    },
+    {
+      "id": "commerceSunday",
+      "tone": "info",
+      "title": "Domingo no comércio",
+      "text": "No comércio, o repouso deve coincidir com o domingo **ao menos uma vez a cada 3 semanas** ([Lei 10.101/2000, art. 6º](source:lei10101)), e o trabalho aos domingos depende da lei municipal e, em feriados, da convenção coletiva."
+    },
+    {
+      "id": "pendingSpecialRegimes",
+      "tone": "warning",
+      "title": "Regras próprias do setor ainda podem mudar",
+      "text": "O STF deu prazo ao Congresso para criar regimes diferenciados para comércio, agricultura, turismo e hotelaria. Até lá valem as regras gerais usadas aqui. Confira também a convenção coletiva da sua categoria no [Sistema Mediador](source:mediador)."
+    },
+    {
+      "id": "pharmacistPresence",
+      "tone": "info",
+      "text": "A farmácia precisa de **farmacêutico presente durante todo o horário de funcionamento** ([Lei 13.021/2014](source:pharmacyLaw)). Por isso a função vem com no mínimo 1 pessoa: não reduza."
+    },
+    {
+      "id": "nightWork",
+      "tone": "info",
+      "title": "Trabalho noturno",
+      "text": "Entre 22h e 5h a hora noturna tem 52 minutos e 30 segundos e adicional de pelo menos 20% ([CLT, art. 73](source:clt)). A escala mostra quantas horas noturnas cada pessoa faz, para você calcular o adicional na folha."
+    },
+    {
+      "id": "nursingFloor",
+      "tone": "info",
+      "text": "A enfermagem tem piso salarial nacional ([Lei 14.434/2022](source:nursingLaw)) e, em muitos estados, convenção com regras próprias para plantões. Confira antes de fechar a escala."
+    },
+    {
+      "id": "teachersRule",
+      "tone": "info",
+      "text": "Professores têm regras próprias de jornada ([CLT, arts. 317–323](source:teachersLaw)) e não entram nesta escala. Use-a para o pessoal administrativo e de apoio."
+    },
+    {
+      "id": "telemarketing",
+      "tone": "info",
+      "title": "Teleatendimento: 6 horas por dia",
+      "text": "O teleatendimento tem limite próprio de **6 horas por dia e 36 por semana**, com pausas ([NR-17, Anexo II](source:nr17)). A escala já usa esse limite."
+    },
+    {
+      "id": "publicContracts",
+      "tone": "info",
+      "text": "Em contratos terceirizados com a administração pública, a redução da jornada depende do aditivo de reequilíbrio do contrato. Confira o seu contrato e a convenção da categoria."
+    },
+    {
+      "id": "drivers",
+      "tone": "info",
+      "text": "Motoristas profissionais seguem também a [Lei 13.103/2015](source:driversLaw) (tempo de direção, espera e descanso). Quem passa mais de 7 dias longe da base tem regra própria ([Portaria MTE 2.141/2026](source:portaria2141))."
+    },
+    {
+      "id": "rural",
+      "tone": "info",
+      "title": "Trabalho rural",
+      "text": "No campo, o horário noturno é das 21h às 5h na lavoura e das 20h às 4h na pecuária, com adicional de 25% ([Lei 5.889/1973](source:ruralLaw)). As regras de 42/40 horas e 2 repousos também valem para o empregado rural."
+    },
+    {
+      "id": "domestic",
+      "tone": "info",
+      "title": "Empregado doméstico",
+      "text": "As 42 horas e os 2 repousos valem também para o doméstico desde 16/12/2026. A compensação de horas exige acordo escrito e o registro de horário é obrigatório ([LC 150/2015](source:domesticLaw)). Quem trabalha até 2 dias por semana na mesma casa é diarista, sem vínculo."
+    },
+    {
+      "id": "transition42",
+      "tone": "info",
+      "title": "Transição: até 8h24 por dia",
+      "text": "Durante a 1ª etapa (até 15/12/2027), as 42 horas podem ser distribuídas em 5 dias de até **8h24**, sem hora extra pelos 24 minutos ([STF, ADIs 8041/8042](source:stf)). Há julgamento e regulamentação em andamento: confira se a sua convenção coletiva prevê outra distribuição."
+    },
+    {
+      "id": "upcoming",
+      "tone": "warning",
+      "title": "Próxima mudança: {{weeklyHours}} horas a partir de {{date}}",
+      "text": "A partir de {{date}} o limite cai para **{{weeklyHours}} horas por semana** e {{daily}} por dia. O salário não pode ser reduzido. Para ver como fica a sua escala, use o botão “Ver com as regras de {{date}}” no resultado."
+    },
+    {
+      "id": "agreementFirst",
+      "tone": "warning",
+      "title": "A convenção coletiva vem antes",
+      "text": "Esta escala segue a lei. A convenção ou o acordo coletivo da sua categoria pode trazer regras próprias (folgas, domingos, banco de horas, 12x36). Consulte no [Sistema Mediador](source:mediador) e, na dúvida, fale com o seu contador ou advogado trabalhista."
+    }
+  ],
+  "explainers": [
+    {
+      "id": "law",
+      "title": "O que mudou com a EC 141/2026",
+      "kind": "terms",
+      "items": [
+        {
+          "title": "Jornada",
+          "text": "De 44 para **até 42 horas por semana** a partir de 16/12/2026 e **até 40 horas** a partir de 16/12/2027, sem redução de salário ([EC 141/2026](source:ec141))."
+        },
+        {
+          "title": "Dois repousos",
+          "text": "Cada empregado tem **2 repousos semanais remunerados** de 24 horas, um deles preferencialmente no domingo. Na prática, o fim da escala 6x1."
+        },
+        {
+          "title": "Jornada diária",
+          "text": "Regra de 8 horas por dia. Na 1ª etapa, o STF permitiu distribuir as 42 horas em 5 dias de até 8h24 sem hora extra ([STF](source:stf))."
+        },
+        {
+          "title": "Domingos",
+          "text": "O repouso deve cair no domingo ao menos a cada **3 semanas no comércio** e a cada **4 semanas nas demais atividades** ([Portaria MTE 2.041/2026](source:portaria2041))."
+        },
+        {
+          "title": "Hora extra",
+          "text": "No máximo **2 horas por dia**, com adicional mínimo de **50%** ([CF, art. 7º, XVI](source:constitution); [CLT, art. 59](source:clt)). O valor da hora usa o divisor 210 (42 h) ou 200 (40 h) ([Decreto 13.173/2026](source:decree13173))."
+        },
+        {
+          "title": "Intervalos",
+          "text": "11 horas entre um dia de trabalho e o seguinte; 1 a 2 horas de intervalo em jornadas acima de 6 horas e 15 minutos entre 4 e 6 horas ([CLT, arts. 66 e 71](source:clt))."
+        },
+        {
+          "title": "Convenções coletivas",
+          "text": "Cláusulas incompatíveis com a emenda perderam efeito. A compensação de folgas e a 12x36 dependem de acordo ou convenção."
+        },
+        {
+          "title": "Quem fica de fora do controle de jornada",
+          "text": "Empregado com diploma de nível superior e salário a partir de 2,5 vezes o teto do INSS fica fora das regras de duração do trabalho, mas mantém os 2 repousos."
+        }
+      ],
+      "footnote": "Fontes de imprensa divergem em detalhes da transição e o STF ainda pode alterar prazos. Confira sempre o texto oficial e a convenção da categoria."
+    }
+  ],
+  "method": [
+    {
+      "title": "1. Demanda por dia",
+      "text": "Para cada função, multiplicamos o mínimo de pessoas ao mesmo tempo pelo número de turnos necessários para cobrir o horário de funcionamento. Ex.: loja aberta 12 horas com turnos de 8h24 + 1 h de intervalo precisa de 2 turnos por pessoa exigida."
+    },
+    {
+      "title": "2. Folgas",
+      "text": "Cada funcionário recebe os repousos da semana nos dias de menor movimento, respeitando dias indisponíveis, folga fixa e o rodízio de domingos. Depois trocamos folgas entre dias até não haver como cobrir mais."
+    },
+    {
+      "title": "3. Turnos",
+      "text": "No dia, as pessoas presentes são distribuídas em turnos que cobrem da abertura ao fechamento. Cada pessoa fica no mesmo turno durante o ciclo, o que garante as 11 horas entre jornadas."
+    },
+    {
+      "title": "4. Hora extra",
+      "text": "Se ainda faltar cobertura, calculamos quanta hora extra cobriria o buraco (até 2 horas por pessoa por dia), o custo estimado com adicional de 50% e quantas contratações eliminariam as horas extras."
+    }
+  ],
+  "footer": "Ferramenta de apoio ao planejamento. Não substitui a convenção coletiva, o contador ou o advogado trabalhista. As regras da EC 141/2026 ainda estão sendo regulamentadas e podem mudar. Os dados que você digita ficam apenas no seu navegador e nunca são enviados a um servidor.",
+  "issues": {
+    "restDays": "**{{name}}** tem só {{rest}} dia(s) de repouso na semana {{week}}; a lei exige {{required}}.",
+    "dailyLimit": "**{{name}}** passa do limite diário de jornada em {{day}} da semana {{week}}.",
+    "weeklyLimit": "**{{name}}** passa do limite semanal na semana {{week}}.",
+    "overtimeCap": "**{{name}}** faria mais de 2 horas extras em {{day}} da semana {{week}}.",
+    "interShift": "**{{name}}** teria só {{hours}} h de descanso entre {{day}} (semana {{week}}) e o dia seguinte; o mínimo é 11 h.",
+    "sunday": "**{{name}}** não tem folga no domingo ao menos a cada {{weeks}} semanas.",
+    "unavailable": "**{{name}}** foi escalado(a) em {{day}}, marcado como indisponível.",
+    "contractAboveLimit": "**{{name}}** tem contrato de {{hours}} h por semana, acima do limite de {{limit}} h. A escala usa {{limit}} h; o salário não pode ser reduzido.",
+    "fewerDays": "**{{name}}** trabalha só {{worked}} dia(s) na semana {{week}} (o normal são {{workDays}}): os dias indisponíveis, o rodízio de domingos ou as 11 h entre jornadas não deixam mais. As horas contratadas que sobram não são usadas.",
+    "noEmployees": "Ninguém cadastrado na função **{{role}}**.",
+    "uncovered": "**{{role}}**: {{minutes}} sem a quantidade mínima de pessoas em {{day}} da semana {{week}}, mesmo com hora extra."
+  }
+}

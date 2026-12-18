@@ -1,0 +1,34 @@
+{
+  "notes": "Regimes de escala que o site sabe montar. 'kind' escolhe o algoritmo: rest-days (5x2 e revezamento: N dias de trabalho e repousos semanais) ou alternating (12x36: um dia de trabalho, 36 horas de descanso).",
+  "regimes": [
+    {
+      "id": "5x2",
+      "kind": "rest-days",
+      "label": "5x2 — cinco dias de trabalho e dois de repouso",
+      "short": "5x2",
+      "description": "A escala padrão depois da EC 141/2026. A jornada semanal é dividida em 5 dias e os 2 repousos giram entre a equipe quando a empresa abre mais de 5 dias.",
+      "callout": "regime5x2"
+    },
+    {
+      "id": "12x36",
+      "kind": "alternating",
+      "label": "12x36 — doze horas de trabalho por trinta e seis de descanso",
+      "short": "12x36",
+      "description": "Só com acordo individual escrito, convenção ou acordo coletivo (CLT, art. 59-A). Comum em saúde, vigilância e portaria. Cada posto de 12 horas precisa de 2 pessoas; um posto de 24 horas, de 4. As 12 horas contam inteiras, com o intervalo observado ou indenizado.",
+      "shiftMinutes": 720,
+      "requiresAgreement": true,
+      "callout": "regime12x36"
+    },
+    {
+      "id": "revezamento",
+      "kind": "rest-days",
+      "label": "Turnos ininterruptos de revezamento — 6 horas por dia",
+      "short": "Revezamento 6h",
+      "description": "Para operação contínua (24 horas) com turnos que se alternam. A jornada é de 6 horas por dia, salvo negociação coletiva (CF, art. 7º, XIV), com os 2 repousos semanais. Aqui o intervalo de 15 minutos fica dentro das 6 horas, como costuma prever a norma coletiva.",
+      "dailyMinutes": 360,
+      "breakMinutes": 15,
+      "callout": "regimeRevezamento",
+      "breakInsideShift": true
+    }
+  ]
+}

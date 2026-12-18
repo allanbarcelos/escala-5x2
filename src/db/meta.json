@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "siteName": "Escala 5x2",
+  "lastReview": "2026-12-17",
+  "developer": { "name": "Barcelos.Dev", "url": "https://barcelos.dev" },
+  "repository": "https://github.com/allanbarcelos/escala-5x2",
+  "sisterSite": { "name": "Cálculo CLT", "url": "https://allanbarcelos.github.io/calculo-clt/" },
+  "notes": "Every list item may carry validFrom/validTo (YYYY-MM-DD). The site picks the version in force on the reference date. Add a new item with a later validFrom to publish a new rule; set validTo to retire one."
+}
