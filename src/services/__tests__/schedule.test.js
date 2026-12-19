@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { errorsOf, formFor, servicesOn } from './helpers.js';
 
 describe('schedules for the activities in the database', () => {
-  it('never breaks the law, whatever the team size, on every stage of the amendment', () => {
+  it('never breaks the law, whatever the team size, and the suggested team covers every hour', () => {
     for (const date of ['2026-12-10', '2026-12-17', '2027-12-20']) {
       const services = servicesOn(date);
       for (const sector of services.sectors.sectors()) {
@@ -14,12 +14,15 @@ describe('schedules for the activities in the database', () => {
               const data = formFor(services, sector.id, activity.id, advice.map((a) => Math.max(0, a.minimumTeam + delta)), { regime: regime.id });
               const result = services.calculator.calculate(data, { withAdvice: false });
               expect(errorsOf(result), `${date} ${activity.id} ${regime.id} ${delta}`).toEqual([]);
+              // The suggested minimum team covers every hour.
+              if (delta >= 0) expect(result.summary.monthlyUncoveredMinutes, `${date} ${activity.id} ${regime.id} ${delta} uncovered`).toBe(0);
             }
           }
         }
       }
     }
-  });
+    // Every activity × regime × stage: slow on CI machines, so it has its own time limit.
+  }, 60000);
 
   it('a supermarket with the suggested team needs no overtime and covers every hour', () => {
     const services = servicesOn();

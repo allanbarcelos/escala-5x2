@@ -176,6 +176,8 @@ export class RestDayPlanner {
           for (const day of DAYS) {
             for (const team of teams) {
               if (row[day] === REST || row[day] === team) continue;
+              // Only towards a turn short of people, or back home.
+              if (team !== teamOf(p) && counts.team[team][day] >= state.teamNeed[team][day]) continue;
               const before = total();
               const undo = move(p, day, day, team);
               if (!undo) continue;
@@ -196,7 +198,7 @@ export class RestDayPlanner {
               continue;
             }
             // Not better alone: maybe someone else can take the day just freed.
-            if (this.fillFrom({ people, state, works, allowedDays, day: from, mover: p, before, move, total })) {
+            if (this.fillFrom({ people, state, counts, works, allowedDays, day: from, mover: p, before, move, total })) {
               improved = true;
               continue;
             }
@@ -210,13 +212,16 @@ export class RestDayPlanner {
 
   // Second half of a two-person move: another person moves one of their work days to `day`.
   // Keeps it only if the total cost ends below `before`.
-  fillFrom({ people, state, works, allowedDays, day, mover, before, move, total }) {
+  fillFrom({ people, state, counts, works, allowedDays, day, mover, before, move, total }) {
     for (const q of people) {
       if (q === mover) continue;
       const row = works.get(q.id);
       if (row[day] !== REST || !allowedDays(q).includes(day)) continue;
-      // Their own turn first, then any other.
-      const teams = state.switching ? [q.team ?? 0, ...state.teamNeed.map((_, t) => t).filter((t) => t !== (q.team ?? 0))] : [q.team ?? 0];
+      // Their own turn first, then any other that lacks people on that day.
+      const home = q.team ?? 0;
+      const teams = state.switching
+        ? [home, ...state.teamNeed.map((_, t) => t).filter((t) => t !== home && counts.team[t][day] < state.teamNeed[t][day])]
+        : [home];
       for (const from of DAYS) {
         if (row[from] === REST) continue;
         for (const team of teams) {
