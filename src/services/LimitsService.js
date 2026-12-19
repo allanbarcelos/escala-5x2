@@ -11,6 +11,7 @@ export class LimitsService {
     const workweek = this.rules.workweek();
     const overtime = this.rules.overtime();
     const breaks = this.rules.breaks();
+    const minimumWage = this.rules.minimumWage();
     const regime = this.regimes.get(regimeId) ?? this.regimes.get('5x2');
     const legalWeekly = workweek.weeklyHours * 60;
     const cappedWeekly = Math.min(legalWeekly, (activityLimits?.weeklyHours ?? Infinity) * 60);
@@ -31,6 +32,11 @@ export class LimitsService {
       divisor: workweek.divisor,
       overtimeCap: overtime.maxDailyMinutes,
       overtimePremium: overtime.premium,
+      // Monthly minimum wage: the salary used for people without one and for new hires.
+      minimumWage: minimumWage.monthly,
+      minimumWageYear: minimumWage.year,
+      // Default estimate of what frequent overtime costs beyond its pay (fatigue, sick days…).
+      overtimeIndirectRate: this.rules.overtimeIndirectCost()?.defaultRate ?? 0,
       interShiftMinutes: breaks.interShiftMinutes,
       fixedBreak: activityLimits?.breakMinutes ?? regime.breakMinutes ?? null,
       breakInsideShift: Boolean(regime.breakInsideShift),

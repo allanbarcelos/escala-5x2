@@ -6,6 +6,8 @@ export class LaborRulesRepository extends VersionedRepository {
   breaks() { return this.version('breaks'); }
   sundayRotation() { return this.version('sundayRotation'); }
   nightWork() { return this.version('nightWork'); }
+  minimumWage() { return this.version('minimumWage'); }
+  overtimeIndirectCost() { return this.optionalVersion('overtimeIndirectCost'); }
 
   // The next workweek version after the reference date (e.g. the 40-hour stage), or null.
   upcomingWorkweek() {

@@ -52,13 +52,16 @@ for (const [file, data] of Object.entries(db)) walk(data, file);
 
 // Required single-version tables in labor-rules.json.
 const rules = db['labor-rules.json'];
-for (const table of ['workweek', 'overtime', 'breaks', 'sundayRotation', 'nightWork']) {
+for (const table of ['workweek', 'overtime', 'breaks', 'sundayRotation', 'nightWork', 'minimumWage']) {
   if (!Array.isArray(rules[table]) || !rules[table].length) errors.push(`labor-rules.json: table "${table}" is missing or empty`);
 }
 for (const [i, w] of (rules.workweek ?? []).entries()) {
   if (!(w.weeklyHours > 0 && w.dailyMinutes > 0 && w.restDaysPerWeek >= 1 && w.restDaysPerWeek < 7 && w.divisor > 0)) {
     errors.push(`labor-rules.json.workweek[${i}]: weeklyHours, dailyMinutes, restDaysPerWeek (1–6) and divisor are required`);
   }
+}
+for (const [i, w] of (rules.minimumWage ?? []).entries()) {
+  if (!(w.monthly > 0)) errors.push(`labor-rules.json.minimumWage[${i}]: monthly must be a positive amount`);
 }
 
 // Regimes.
@@ -111,7 +114,7 @@ for (const c of content.callouts) if (!c.text && !c.items?.length) errors.push(`
 // Rules that end soon, so they can be renewed in time.
 const today = new Date().toISOString().slice(0, 10);
 const soon = new Date(Date.now() + EXPIRY_WARNING_DAYS * 86400000).toISOString().slice(0, 10);
-for (const table of ['workweek', 'overtime', 'breaks', 'sundayRotation', 'nightWork']) {
+for (const table of ['workweek', 'overtime', 'breaks', 'sundayRotation', 'nightWork', 'minimumWage']) {
   const latest = [...(rules[table] ?? [])].sort((a, b) => (a.validFrom ?? '').localeCompare(b.validFrom ?? '')).at(-1);
   if (latest?.validTo && latest.validTo <= soon) warnings.push(`labor-rules.json.${table}: latest version ends on ${latest.validTo}${latest.validTo < today ? ' (expired)' : ''}`);
 }

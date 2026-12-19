@@ -37,6 +37,7 @@ export function createServices(database, referenceDate) {
     alternatingPlanner: new AlternatingPlanner(),
     laborRulesRepository,
   });
+  const overtimeService = new OvertimeService();
   const formDefaultsService = new FormDefaultsService(sectorService, limitsService);
   const formStateService = new FormStateService(formDefaultsService, sectorService);
 
@@ -58,9 +59,9 @@ export function createServices(database, referenceDate) {
       sectorService,
       limitsService,
       scheduleBuilder,
-      overtimeService: new OvertimeService(),
+      overtimeService,
       complianceService: new ComplianceService(),
-      staffingAdvisor: new StaffingAdvisor(scheduleBuilder),
+      staffingAdvisor: new StaffingAdvisor(scheduleBuilder, overtimeService),
       laborRulesRepository,
       referenceDate,
     }),

@@ -7,12 +7,13 @@ const hours = (minutes) => `${formatNumber(Math.round(minutes / 6) / 10)} h`;
 export default function ScheduleHero({ result }) {
   const { summary, staffing } = result;
   const hires = staffing.reduce((s, r) => s + r.hires, 0);
+  const required = staffing.reduce((s, r) => s + r.requiredHires, 0);
   const clean = summary.monthlyOvertimeMinutes < 1 && summary.monthlyUncoveredMinutes < 1;
   const facts = [
     { icon: faClock, label: 'Horário coberto', value: formatPercent(summary.coverage) },
     { icon: faTriangleExclamation, label: 'Sem cobertura mínima', value: `${hours(summary.monthlyUncoveredMinutes)}/mês` },
     { icon: faMoon, label: 'Horas noturnas', value: `${hours(summary.monthlyNightMinutes)}/mês` },
-    { icon: faUserPlus, label: 'Contratações para zerar a hora extra', value: hires },
+    { icon: faUserPlus, label: required > 0 ? 'Contratações inevitáveis / para zerar a hora extra' : 'Contratações para zerar a hora extra', value: required > 0 ? `${required} / ${hires}` : hires },
   ];
   return (
     <section aria-labelledby="hero-title" className="grid gap-5 rounded-2xl bg-gradient-to-br from-brand-strong to-brand p-5 text-on-brand shadow-md sm:p-7 motion-safe:animate-slide-up">
@@ -41,8 +42,8 @@ export default function ScheduleHero({ result }) {
         <span>
           {clean
             ? 'A equipe cobre todo o horário sem hora extra.'
-            : 'Médias mensais do ciclo. A hora extra é paga com adicional de 50%; o custo usa o salário informado e o divisor legal.'}
-          {summary.missingSalaries && ' Informe o salário de quem faz hora extra para ver o custo completo.'}
+            : `Médias mensais do ciclo. A hora extra é paga com adicional de ${formatNumber(result.limits.overtimePremium * 100)}%; o custo usa o salário informado e o divisor legal.`}
+          {summary.minimumWageCount > 0 && ` Para ${summary.minimumWageCount === 1 ? '1 pessoa' : `${summary.minimumWageCount} pessoas`} sem salário informado, usamos o salário mínimo de ${formatMoney(result.limits.minimumWage)} (${result.limits.minimumWageYear}).`}
         </span>
       </p>
     </section>

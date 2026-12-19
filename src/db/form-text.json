@@ -13,7 +13,7 @@
     "team": {
       "title": "Funcionários",
       "heading": "Cadastre a sua equipe",
-      "intro": "Informe quem trabalha em cada função. O salário é opcional e serve só para estimar o custo das horas extras."
+      "intro": "Informe quem trabalha em cada função. O salário é opcional e serve para estimar o custo da hora extra e comparar com o de contratar; em branco, usamos o salário mínimo."
     },
     "schedule": {
       "title": "Escala",
@@ -105,7 +105,7 @@
       "1. Na aba Funções, liste as funções e quantas pessoas de cada uma precisam estar presentes ao mesmo tempo.",
       "2. Na aba Funcionários, preencha uma linha por pessoa. Nome e Função são obrigatórios; o resto é opcional.",
       "3. Função, Turno preferido, Folga fixa e os dias em que não pode trabalhar têm listas: escolha um valor da lista.",
-      "4. Jornada semanal em horas (ex.: 42 ou 36,5). Em branco, vale o limite legal. Salário só serve para estimar o custo da hora extra.",
+      "4. Jornada semanal em horas (ex.: 42 ou 36,5). Em branco, vale o limite legal. Salário serve para estimar o custo da hora extra; em branco, usamos o salário mínimo.",
       "5. Na aba Funcionamento, marque Sim nos dias abertos e informe os horários como 08:00. Para 24 horas, repita o horário (07:00 e 07:00).",
       "6. Salve o arquivo e use Importar planilha no site. A planilha é lida no seu navegador: nenhum dado é enviado a servidor.",
       "Não mude os nomes das abas nem a ordem das colunas."

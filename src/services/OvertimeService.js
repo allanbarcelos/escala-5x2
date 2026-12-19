@@ -25,7 +25,8 @@ export class OvertimeService {
       const weeklyExcess = limits.regime.kind === 'alternating' ? Math.max(0, weeklyRegular - limits.weeklyMinutes) : 0;
       const monthlyOvertime = (overtime / cycleWeeks + weeklyExcess) * WEEKS_PER_MONTH;
       const salary = Number(employee.salary) || 0;
-      const hourly = salary > 0 ? salary / limits.divisor : 0;
+      // Without a salary, the minimum wage: the least the overtime can cost.
+      const hourly = (salary > 0 ? salary : limits.minimumWage) / limits.divisor;
       return {
         employeeId: employee.id,
         roleId: employee.roleId,
@@ -69,7 +70,8 @@ export class OvertimeService {
       monthlyUncoveredMinutes: total(roles, 'monthlyUncoveredMinutes'),
       coverageWithoutOvertime: requiredMinutes ? 1 - total(roles, 'gapMinutes') / requiredMinutes : 1,
       coverage: requiredMinutes ? 1 - total(roles, 'uncoveredMinutes') / requiredMinutes : 1,
-      missingSalaries: people.some((p) => p.monthlyOvertimeMinutes > 0 && !p.hasSalary),
+      // People whose overtime is priced at the minimum wage because no salary was given.
+      minimumWageCount: people.filter((p) => p.monthlyOvertimeMinutes > 0 && !p.hasSalary).length,
     };
   }
 }

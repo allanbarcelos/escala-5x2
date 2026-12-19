@@ -42,8 +42,8 @@ Without it, the site uses today's date in Brazil (America/Sao_Paulo). A date the
 
 1. **Ramo:** picks one of 10 sectors and 33 activities (commerce, food service, health, industry, services, security and cleaning, hotels, transport, farming, domestic employers). The activity brings typical opening hours, roles and minimum staff, the Sunday rule and the schedule types it may use (5x2, 12x36, 6-hour rotating shifts).
 2. **Funcionamento:** adjusts opening days and hours (past midnight and 24-hour operation included) and how many people each role needs at the same time.
-3. **Funcionários:** registers people one by one or in bulk, or downloads the spreadsheet template, fills it and imports it. Per person: name, role, weekly hours, salary (optional, only for the overtime cost), preferred shift, fixed day off, days they cannot work.
-4. **Escala:** gets the schedule for a full cycle of weeks with dates, staff present against staff needed, monthly overtime and its cost, night hours, compliance warnings and the hires that would remove all overtime. It can be printed (every week, landscape) or downloaded as an Excel spreadsheet.
+3. **Funcionários:** registers people one by one or in bulk, or downloads the spreadsheet template, fills it and imports it. Per person: name, role, weekly hours, salary (optional; blank means the minimum wage), preferred shift, fixed day off, days they cannot work.
+4. **Escala:** gets the schedule for a full cycle of weeks with dates, staff present against staff needed, monthly overtime and its cost, night hours, compliance warnings and, per role, an **overtime or hire?** comparison: how many hires are unavoidable to keep the opening hours, how many remove all overtime, and which option costs least per month (new salaries + overtime + an adjustable indirect cost of overtime for fatigue, sick days and contingencies, 20% by default). Without a salary, the minimum wage is used and the page says so. It can be printed (every week, landscape) or downloaded as an Excel spreadsheet.
 
 ## Excel spreadsheets
 
@@ -82,7 +82,7 @@ src/
 scripts/validate-db.mjs   database validation run before every build
 ```
 
-- **Single responsibility:** `LimitsService` (weekly/daily limits, breaks, overtime cap for a date, regime and activity), `SectorService` (activity defaults, allowed regimes, Sunday rotation, notes), `RestDayPlanner` (which days each person works), `ShiftPlacementService` (turns of a day, lending between turns, overtime), `AlternatingPlanner` (12x36), `ScheduleBuilder` (the whole cycle), `OvertimeService` (monthly hours and cost), `ComplianceService` (independent legal check of the result), `StaffingAdvisor` (hires needed for zero overtime), `SpreadsheetService` (spreadsheet models and import), `FormDefaultsService` / `FormStateService` (initial form, restoring stored data), and `ScheduleCalculator`, which only orchestrates them.
+- **Single responsibility:** `LimitsService` (weekly/daily limits, breaks, overtime cap for a date, regime and activity), `SectorService` (activity defaults, allowed regimes, Sunday rotation, notes), `RestDayPlanner` (which days each person works), `ShiftPlacementService` (turns of a day, lending between turns, overtime), `AlternatingPlanner` (12x36), `ScheduleBuilder` (the whole cycle), `OvertimeService` (monthly hours and cost), `ComplianceService` (independent legal check of the result), `StaffingAdvisor` (unavoidable hires, hires for zero overtime and the cheapest option between them), `SpreadsheetService` (spreadsheet models and import), `FormDefaultsService` / `FormStateService` (initial form, restoring stored data), and `ScheduleCalculator`, which only orchestrates them.
 - **Open/closed:** new sectors, activities, regimes, rule stages and texts are added to the database, not to the code.
 - **Liskov:** every repository extends `VersionedRepository` and resolves versions the same way.
 - **Interface segregation:** components receive only the data they use.
@@ -114,7 +114,7 @@ The end-to-end check used during development runs axe-core (WCAG 2 A/AA and best
 3. **Rest days.** `RestDayPlanner` plans the whole role week by week: closed days, unavailable days and the fixed rest day are always off; nobody works more than `7 − restDays` days; Sunday off rotates (every 3 weeks in commerce, 4 elsewhere, 7 before the amendment); a person never works two days in a row when their turn would leave less than 11 hours between them. A greedy start is improved by single and two-person moves, minimising shortage per day and per turn (squared, to spread it), then surplus, and rewarding rest days together.
 4. **Placement.** On each day people work their home turn; to fill a hole they may be lent to another turn only if that keeps 11 hours before and after. Remaining holes are covered with overtime by the neighbouring shift (up to 2 hours, again only if legal); what is left is reported as uncovered.
 5. **12x36.** Posts (day and night shift × people needed) are held by pairs alternating days; a short team fills one person per shift before doubling any. At 40 hours, the weekly average above the limit is shown as overtime to compensate or pay.
-6. **Check and advice.** `ComplianceService` re-checks the finished schedule (rest days, daily and weekly limits, overtime cap, 11 hours including the turn of the cycle, Sunday rotation, unavailable days). `StaffingAdvisor` rebuilds each role with extra unrestricted people to find how many hires remove all overtime and gaps, and the minimum team.
+6. **Check and advice.** `ComplianceService` re-checks the finished schedule (rest days, daily and weekly limits, overtime cap, 11 hours including the turn of the cycle, Sunday rotation, unavailable days). `StaffingAdvisor` rebuilds each role with extra unrestricted people to find how many hires are unavoidable (without them not even the allowed overtime covers the opening hours), how many remove all overtime and gaps, the minimum team and, for each size in between, the monthly cost (new salaries at the role's average or the minimum wage + overtime + indirect cost).
 
 The test suite builds every activity × regime × stage of the amendment with teams around the suggested size and asserts there is no legal error.
 
@@ -122,7 +122,7 @@ The test suite builds every activity × regime × stage of the amendment with te
 
 | File | Content |
 |---|---|
-| `labor-rules.json` | workweek per stage (44 → 42 → 40 h, rest days, daily limit, divisor), overtime cap and premium, breaks, Sunday rotation, night period |
+| `labor-rules.json` | workweek per stage (44 → 42 → 40 h, rest days, daily limit, divisor), overtime cap and premium, breaks, Sunday rotation, night period, minimum wage per year, default indirect cost of overtime |
 | `regimes.json` | schedule types: `5x2`, `12x36` (alternating), `revezamento` (6-hour turns) |
 | `sectors.json` | sectors → activities with default hours, roles with `minStaff`, allowed regimes, Sunday rotation and activity limits (e.g. call centres) |
 | `sources.json` | legal sources and how they are grouped on the page |

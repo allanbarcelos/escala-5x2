@@ -2,6 +2,7 @@ import { isValidTime } from '../lib/time.js';
 
 const PREFERENCES = new Set(['any', 'early', 'late']);
 const MAX_STAFF = 50;
+export const MAX_INDIRECT_RATE = 2;
 
 // Brings what was stored in an earlier visit (or imported from a backup file) in line with
 // the current form: wrong types, missing fields, roles or activities that no longer exist.
@@ -50,7 +51,11 @@ export class FormStateService {
         unavailableDays: Array.from({ length: 7 }, (_, d) => Boolean(e.unavailableDays?.[d])),
       }));
 
-    return { sectorId, activityId, regime, days, roles: finalRoles, employees };
+    const overtimeIndirectRate = stored.overtimeIndirectRate === null || stored.overtimeIndirectRate === undefined
+      ? null
+      : clampNumber(stored.overtimeIndirectRate, 0, MAX_INDIRECT_RATE, null);
+
+    return { sectorId, activityId, regime, days, roles: finalRoles, employees, overtimeIndirectRate };
   }
 }
 

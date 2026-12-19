@@ -54,7 +54,7 @@ export default function EmployeeCard({ employee: e, roles, limits, open, onToggl
               label="Salário mensal (opcional)"
               value={e.salary}
               prefix="R$"
-              hint="Só para estimar o custo da hora extra. Fica neste navegador."
+              hint={`Para o custo da hora extra e a comparação com contratar. Em branco, usamos o salário mínimo (${formatMoney(limits.minimumWage)}). Fica neste navegador.`}
               onChange={(salary) => onChange({ salary })}
             />
             <SelectField id={`${id}-pref`} label="Turno" value={e.shiftPreference} onChange={(shiftPreference) => onChange({ shiftPreference })} options={t.shiftPreferences()} />

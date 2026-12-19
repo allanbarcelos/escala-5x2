@@ -14,7 +14,7 @@ import ScheduleGrid from './ScheduleGrid.jsx';
 import ScheduleHero from './ScheduleHero.jsx';
 import StaffingAdvice from './StaffingAdvice.jsx';
 
-export default function ScheduleStep({ result }) {
+export default function ScheduleStep({ result, data, set }) {
   const { spreadsheets, meta } = useServices();
   const { notify } = useFeedback();
   const [exporting, setExporting] = useState(false);
@@ -38,7 +38,7 @@ export default function ScheduleStep({ result }) {
   return (
     <div className="grid gap-6">
       <ScheduleHero result={result} />
-      <StaffingAdvice result={result} />
+      <StaffingAdvice result={result} data={data} set={set} />
       <IssuesList issues={result.issues} />
 
       <section aria-labelledby="grid-title" className="grid gap-3">

@@ -1,5 +1,5 @@
 {
-  "notes": "Regras gerais de duração do trabalho. Cada tabela é versionada por validFrom/validTo (inclusive). Minutos em todos os campos *Minutes.",
+  "notes": "Regras gerais de duração do trabalho e salário mínimo (usado quando o salário não é informado). Cada tabela é versionada por validFrom/validTo (inclusive). Minutos em todos os campos *Minutes.",
   "workweek": [
     {
       "validTo": "2026-12-15",
@@ -47,6 +47,14 @@
   "sundayRotation": [
     { "validTo": "2026-12-15", "defaultWeeks": 7, "source": "dsrLaw" },
     { "validFrom": "2026-12-16", "defaultWeeks": 4, "source": "portaria2041" }
+  ],
+  "minimumWage": [
+    { "validTo": "2025-12-31", "monthly": 1518, "year": 2025, "source": "minimumWage" },
+    { "validFrom": "2026-01-01", "validTo": "2026-12-31", "monthly": 1621, "year": 2026, "source": "minimumWage" },
+    { "validFrom": "2027-01-01", "monthly": 1743, "year": 2027, "source": "minimumWage", "notes": "Valor anunciado pelo Ministério do Planejamento em 11/12/2026; confirmar com o decreto de 2027." }
+  ],
+  "overtimeIndirectCost": [
+    { "defaultRate": 0.2, "notes": "Estimativa, não regra legal: cansaço, faltas por doença, acidentes e imprevistos de quem faz hora extra com frequência, em fração do custo da hora extra. O usuário ajusta no resultado." }
   ],
   "nightWork": [
     { "startMinute": 1320, "endMinute": 300, "premium": 0.2, "reducedHourMinutes": 52.5, "source": "clt" }

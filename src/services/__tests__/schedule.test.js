@@ -70,6 +70,59 @@ describe('schedules for the activities in the database', () => {
     expect(person.monthlyOvertimeCost).toBeCloseTo((person.monthlyOvertimeMinutes / 60) * (2500 / 210) * 1.5, 5);
   });
 
+  it('prices overtime at the minimum wage when no salary is given', () => {
+    const services = servicesOn();
+    const data = formFor(services, 'servicos', 'escritorio', [1]);
+    data.employees = data.employees.map((e) => ({ ...e, salary: 0 }));
+    const result = services.calculator.calculate(data);
+    const person = result.summary.people[0];
+    expect(result.limits.minimumWage).toBe(1621);
+    expect(person.monthlyOvertimeCost).toBeCloseTo((person.monthlyOvertimeMinutes / 60) * (1621 / 210) * 1.5, 5);
+    expect(result.summary.minimumWageCount).toBe(1);
+    // New hires earn the minimum wage too.
+    expect(result.staffing[0]).toMatchObject({ hireSalary: 1621, hireSalarySource: 'minimumWage' });
+  });
+
+  it('one office worker: a little overtime is cheaper than a second salary', () => {
+    const services = servicesOn();
+    const advice = services.calculator.calculate(formFor(services, 'servicos', 'escritorio', [1])).staffing[0];
+    expect(advice.requiredHires).toBe(0);
+    expect(advice.hires).toBe(1);
+    expect(advice.decision).toBe('overtime');
+    expect(advice.best.hires).toBe(0);
+    const [keep, hire] = advice.options;
+    expect(hire.total).toBeCloseTo(2500, 5);
+    // Overtime plus the default 20% indirect cost.
+    expect(keep.total).toBeCloseTo(keep.overtimeCost * 1.2, 5);
+    expect(keep.total).toBeLessThan(hire.total);
+  });
+
+  it('the indirect cost of overtime can tip the decision towards hiring', () => {
+    const services = servicesOn();
+    const data = formFor(services, 'servicos', 'escritorio', [1], { overtimeIndirectRate: 0 });
+    const plain = services.calculator.calculate(data).staffing[0];
+    expect(plain.best.indirectCost).toBe(0);
+    const keep = plain.options[0];
+    // Overtime plus an indirect cost large enough to pass one salary.
+    const rate = 2500 / keep.overtimeCost;
+    const heavy = services.calculator.calculate({ ...data, overtimeIndirectRate: rate }).staffing[0];
+    expect(heavy.decision).toBe('hire');
+  });
+
+  it('a store open longer than one person can cover makes a hire unavoidable', () => {
+    const services = servicesOn();
+    const result = services.calculator.calculate(formFor(services, 'comercio', 'loja-rua', [1]));
+    const advice = result.staffing[0];
+    expect(advice.requiredHires).toBe(1);
+    expect(advice.options.every((o) => o.hires >= 1 && o.uncoveredMinutes < 1)).toBe(true);
+  });
+
+  it('a team that covers everything without overtime has nothing to decide', () => {
+    const services = servicesOn();
+    const advice = services.calculator.calculate(formFor(services, 'comercio', 'loja-rua', [2])).staffing[0];
+    expect(advice).toMatchObject({ requiredHires: 0, hires: 0, decision: 'none', options: [] });
+  });
+
   it('reports a role nobody covers', () => {
     const services = servicesOn();
     const result = services.calculator.calculate(formFor(services, 'comercio', 'farmacia', [0, 2]));

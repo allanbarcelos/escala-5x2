@@ -1,6 +1,13 @@
 {
   "sources": [
     {
+      "id": "minimumWage",
+      "title": "Decreto nº 12.797/2025 — salário mínimo de R$ 1.621,00 a partir de 1º/1/2026",
+      "short": "Salário mínimo",
+      "org": "Presidência da República",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12797.htm"
+    },
+    {
       "id": "ec141",
       "title": "Emenda Constitucional nº 141/2026 — fim da escala 6x1: jornada de até 42 horas a partir de 16/12/2026 e de até 40 horas a partir de 16/12/2027, com dois repousos semanais remunerados",
       "short": "EC 141/2026",
@@ -122,7 +129,7 @@
   ],
   "groups": [
     { "title": "Fim da escala 6x1", "ids": ["ec141", "constitution", "decree13173", "portaria2041", "portaria2141", "stf"] },
-    { "title": "Jornada, intervalos e descansos", "ids": ["clt", "dsrLaw", "lei10101", "mediador"] },
+    { "title": "Jornada, intervalos e descansos", "ids": ["clt", "dsrLaw", "lei10101", "mediador", "minimumWage"] },
     { "title": "Regras de categorias", "ids": ["nr17", "driversLaw", "ruralLaw", "domesticLaw", "nursingLaw", "pharmacyLaw", "teachersLaw"] }
   ]
 }

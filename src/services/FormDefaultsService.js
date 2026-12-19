@@ -17,6 +17,8 @@ export class FormDefaultsService {
       days: DEFAULT_DAYS.map((d) => ({ ...d })),
       roles: [{ id: 'role-1', name: 'Atendente', minStaff: 1 }],
       employees: [],
+      // Indirect cost of overtime as a fraction of its pay; null uses the database default.
+      overtimeIndirectRate: null,
     };
   }
 

@@ -27,9 +27,10 @@ export class ScheduleCalculator {
     const employees = data.employees.filter((e) => roleIds.has(e.roleId));
     const schedule = this.builder.build({ days: data.days, roles: data.roles, employees, limits, sundayWeeks });
     const summary = this.overtime.summarize({ schedule, limits });
+    const indirectRate = data.overtimeIndirectRate ?? limits.overtimeIndirectRate;
     const issues = this.compliance.check({ schedule, limits, sundayWeeks, days: data.days, employees });
     const staffing = withAdvice
-      ? this.advisor.advise({ days: data.days, roles: data.roles, employees, limits, sundayWeeks, weeks: schedule.weeks })
+      ? this.advisor.advise({ days: data.days, roles: data.roles, employees, limits, sundayWeeks, weeks: schedule.weeks, indirectRate })
       : [];
     return {
       sector,
@@ -40,6 +41,7 @@ export class ScheduleCalculator {
       summary,
       issues,
       staffing,
+      indirectRate,
       startDate: mondayOf(this.referenceDate),
       upcoming: this.rules.upcomingWorkweek(),
       ready: Boolean(sector) && employees.length > 0,
