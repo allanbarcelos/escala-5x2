@@ -60,6 +60,7 @@
       "instructions": "Instruções",
       "employees": "Funcionários",
       "roles": "Funções",
+      "bands": "Faixas",
       "hours": "Funcionamento",
       "company": "Empresa",
       "schedule": "Escala",
@@ -78,6 +79,12 @@
     "roleColumns": {
       "name": "Função",
       "minStaff": "Mínimo de pessoas ao mesmo tempo"
+    },
+    "bandColumns": {
+      "role": "Função",
+      "from": "Das (HH:MM)",
+      "to": "Às (HH:MM)",
+      "staff": "Pessoas ao mesmo tempo"
     },
     "hoursColumns": {
       "day": "Dia",
@@ -103,6 +110,7 @@
     "instructions": [
       "Modelo de cadastro do Escala 5x2",
       "1. Na aba Funções, liste as funções e quantas pessoas de cada uma precisam estar presentes ao mesmo tempo.",
+      "1a. Opcional: na aba Faixas, informe partes do dia em que a função precisa de outro número de pessoas (ex.: Garçom, 11:30, 14:30, 3). Uma faixa que termina antes de começar passa da meia-noite (19:00 às 07:00).",
       "2. Na aba Funcionários, preencha uma linha por pessoa. Nome e Função são obrigatórios; o resto é opcional.",
       "3. Função, Turno preferido, Folga fixa e os dias em que não pode trabalhar têm listas: escolha um valor da lista.",
       "4. Jornada semanal em horas (ex.: 42 ou 36,5). Em branco, vale o limite legal. Salário serve para estimar o custo da hora extra; em branco, usamos o salário mínimo.",

@@ -2,6 +2,7 @@ import { isValidTime } from '../lib/time.js';
 
 const PREFERENCES = new Set(['any', 'early', 'late']);
 const MAX_STAFF = 50;
+export const MAX_BANDS = 8;
 export const MAX_INDIRECT_RATE = 2;
 
 // Brings what was stored in an earlier visit (or imported from a backup file) in line with
@@ -34,7 +35,7 @@ export class FormStateService {
 
     const roles = (Array.isArray(stored.roles) ? stored.roles : [])
       .filter((r) => r && typeof r.id === 'string')
-      .map((r) => ({ id: r.id, name: String(r.name ?? '').slice(0, 80), minStaff: clampInt(r.minStaff, 0, MAX_STAFF, 1) }));
+      .map((r) => ({ id: r.id, name: String(r.name ?? '').slice(0, 80), minStaff: clampInt(r.minStaff, 0, MAX_STAFF, 1), bands: restoreBands(r.bands) }));
     const finalRoles = roles.length ? roles : defaults.roles;
     const roleIds = new Set(finalRoles.map((r) => r.id));
 
@@ -57,6 +58,15 @@ export class FormStateService {
 
     return { sectorId, activityId, regime, days, roles: finalRoles, employees, overtimeIndirectRate };
   }
+}
+
+// Time bands with another number of people: valid times only, at most MAX_BANDS. A band
+// being typed (same start and end) is kept; the engine ignores it until it is finished.
+export function restoreBands(bands) {
+  return (Array.isArray(bands) ? bands : [])
+    .filter((b) => b && isValidTime(b.from) && isValidTime(b.to))
+    .slice(0, MAX_BANDS)
+    .map((b, i) => ({ id: typeof b.id === 'string' ? b.id : `band-${i + 1}`, from: b.from, to: b.to, staff: clampInt(b.staff, 0, MAX_STAFF, 1) }));
 }
 
 function clampNumber(value, min, max, fallback) {

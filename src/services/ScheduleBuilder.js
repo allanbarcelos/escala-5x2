@@ -1,3 +1,4 @@
+import { demandMinutes, demandOf, peakOf, shortfallMinutes } from '../lib/demand.js';
 import { nightMinutes, windowOf } from '../lib/time.js';
 
 const MINUTES_PER_DAY = 1440;
@@ -7,10 +8,14 @@ const PREFERENCE_TEAM = { early: 'first', late: 'last' };
 // person works, at what time, with how much overtime, and how well each day is covered.
 // Each role is planned on its own, so the advisor can rebuild one role with extra people.
 //
-// In 5x2 and revezamento each person has a fixed turn (team): the opening, a middle or the
-// closing turn. Fixed turns keep the 11 hours between shifts and make the schedule easy to
-// follow. Rest days are planned per team; on the day, people may cover another turn when
-// that stays legal (see ShiftPlacementService).
+// In 5x2 and revezamento each person has a home turn (team): the opening, a middle or the
+// closing turn. Home turns keep the 11 hours between shifts and make the schedule easy to
+// follow. Rest days are planned for the whole role; on a day when another turn is short and
+// theirs is not, someone may work that other turn if it keeps the 11 hours (RestDayPlanner
+// plans it ahead, ShiftPlacementService lends people on the day).
+//
+// How many people each turn needs comes from the role's demand: its minimum all day, or the
+// count of a time band (see lib/demand.js).
 export class ScheduleBuilder {
   constructor({ limitsService, placement, restDayPlanner, alternatingPlanner, laborRulesRepository }) {
     this.limitsService = limitsService;
@@ -69,16 +74,18 @@ export class ScheduleBuilder {
   // slot each team works on each day, and what each team needs per day.
   layout({ windows, role, limits }) {
     const spans = windows.map((w) => (w ? this.spanOf(limits, w) : 0));
-    const slots = windows.map((w, d) => (w ? Math.max(1, role.minStaff > 0 ? this.placement.slotsPerLayer(w.length, spans[d]) : 1) : 0));
+    const demand = windows.map((w) => demandOf(w, role));
+    const needs = windows.map((w, d) => (w ? this.placement.dayNeed(w, spans[d], demand[d]) : null));
+    const slots = needs.map((n) => (n ? Math.max(1, n.slots) : 0));
     const teams = Math.max(1, ...slots);
     const slotOf = (team, d) => this.placement.mapSlot(team, teams, slots[d]);
     // A day with fewer slots than teams shares each slot's need among the teams mapped to it.
     const teamNeed = Array.from({ length: teams }, (_, team) => windows.map((w, d) => {
-      if (!w || role.minStaff <= 0) return 0;
+      if (!w || !needs[d]) return 0;
       const sharing = Array.from({ length: teams }, (_, t) => slotOf(t, d)).filter((s) => s === slotOf(team, d)).length;
-      return role.minStaff / sharing;
+      return needs[d].need[slotOf(team, d)] / sharing;
     }));
-    return { spans, slots, teams, slotOf, teamNeed };
+    return { spans, slots, teams, slotOf, teamNeed, demand };
   }
 
   // Splits people into teams in proportion to each team's weekly need. People who prefer the
@@ -109,24 +116,25 @@ export class ScheduleBuilder {
 
   buildRestDays({ windows, days, role, people, limits, sundayWeeks, weeks }) {
     const open = days.map((d) => Boolean(d.open));
-    const { spans, slots, teams, slotOf, teamNeed } = this.layout({ windows, role, limits });
+    const { spans, slots, teams, slotOf, teamNeed, demand } = this.layout({ windows, role, limits });
     const teamOf = this.assignTeams(people, teamNeed);
 
-    // Rest days for the whole role at once, each person with the pairs of days their turn
-    // cannot work in a row. On the day, people may cover another turn if it stays legal.
-    const forbidden = Array.from({ length: teams }, (_, team) => this.forbiddenPairs({ windows, spans, slots, team, slotOf, limits }));
-    const plan = this.restDayPlanner.plan({
-      people: people.map((p) => ({ ...p, team: teamOf.get(p.id), forbidBoth: forbidden[teamOf.get(p.id)] })),
+    // Rest days and turns for the whole role at once: which turns may follow each other on
+    // consecutive days, so nobody gets less than 11 hours between shifts.
+    const forbidden = this.forbiddenTurns({ windows, spans, slots, teams, slotOf, limits });
+    const plan = this.restDayPlanner.planTurns({
+      people: people.map((p) => ({ ...p, team: teamOf.get(p.id) })),
       teamNeed,
       open,
       workDays: limits.workDays,
       weeks,
       sundayWeeks,
+      forbidden,
     });
 
     const cells = new Map(people.map((p) => [p.id, Array.from({ length: weeks }, () => Array(7).fill(null))]));
     const coverage = Array.from({ length: weeks }, () => Array(7).fill(null));
-    const context = { windows, spans, slots, role, people, limits, weeks, plan, teamOf, slotOf };
+    const context = { windows, spans, slots, role, people, limits, weeks, plan, slotOf, demand };
     // The cycle repeats, so the first day follows the last one: a first pass finds how the
     // cycle ends, and the second pass starts from there.
     const warmUp = this.placeCycle({ ...context, last: new Map() });
@@ -140,42 +148,45 @@ export class ScheduleBuilder {
     };
   }
 
-  // Whether a team may work day d and the next one: not when its shift on d ends less than
-  // 11 hours before its shift on the next day starts (e.g. closing at 22:00, opening at 08:00).
-  forbiddenPairs({ windows, spans, slots, team, slotOf, limits }) {
+  // forbidden[d][a][b]: whether turn a on day d followed by turn b on the next day leaves less
+  // than 11 hours between the shifts (e.g. closing at 22:00, opening at 08:00).
+  forbiddenTurns({ windows, spans, slots, teams, slotOf, limits }) {
+    const turns = [...Array(teams).keys()];
     return windows.map((today, d) => {
       const n = (d + 1) % 7;
       const tomorrow = windows[n];
-      if (!today || !tomorrow) return false;
-      const end = this.placement.slotStart(today, slots[d], slotOf(team, d), spans[d]) + spans[d];
-      const start = MINUTES_PER_DAY + this.placement.slotStart(tomorrow, slots[n], slotOf(team, n), spans[n]);
-      return start - end < limits.interShiftMinutes;
+      return turns.map((a) => turns.map((b) => {
+        if (!today || !tomorrow) return false;
+        const end = this.placement.slotStart(today, slots[d], slotOf(a, d), spans[d]) + spans[d];
+        const start = MINUTES_PER_DAY + this.placement.slotStart(tomorrow, slots[n], slotOf(b, n), spans[n]);
+        return start - end < limits.interShiftMinutes;
+      }));
     });
   }
 
   // Places every day of the cycle in order. `last` maps person → end of their latest shift
   // (absolute minutes from the cycle start); it is updated and returned.
-  placeCycle({ windows, spans, slots, role, people, limits, weeks, plan, teamOf, slotOf, last, cells = null, coverage = null }) {
+  placeCycle({ windows, spans, slots, people, limits, weeks, plan, slotOf, demand, last, cells = null, coverage = null }) {
     for (let week = 0; week < weeks; week += 1) {
       for (let day = 0; day < 7; day += 1) {
         const absoluteDay = week * 7 + day;
         const window = windows[day];
-        const present = people.filter((p) => plan[week][p.id]?.[day]);
+        const present = people.filter((p) => plan[week][p.id]?.[day] >= 0);
         const placed = this.placement.placeDay({
           window,
           span: spans[day],
-          minStaff: role.minStaff,
+          demand: demand[day],
           limits,
           workers: present.map((p) => ({
             id: p.id,
             rank: p.rank,
             work: p.work,
-            slot: window ? slotOf(teamOf.get(p.id), day) : 0,
+            slot: window ? slotOf(plan[week][p.id][day], day) : 0,
             previousEnd: last.has(p.id) ? last.get(p.id) - absoluteDay * MINUTES_PER_DAY : null,
-            nextStart: this.nextStart({ plan, windows, spans, slots, id: p.id, week, day, weeks, team: teamOf.get(p.id), slotOf }),
+            nextStart: this.nextStart({ plan, windows, spans, slots, id: p.id, week, day, weeks, slotOf }),
           })),
         });
-        if (coverage) coverage[week][day] = this.coverageCell(window, role, placed);
+        if (coverage) coverage[week][day] = this.coverageCell(demand[day], placed);
         const byPerson = new Map(placed.shifts.map((s) => [s.employeeId, s]));
         for (const p of people) {
           const shift = byPerson.get(p.id);
@@ -191,19 +202,22 @@ export class ScheduleBuilder {
     return last;
   }
 
-  // Start of this person's home turn on the next day, if they work it, relative to this
+  // Start of this person's planned turn on the next day, if they work it, relative to this
   // day's midnight (the cycle wraps around). Only the very next day matters for the 11 hours.
-  nextStart({ plan, windows, spans, slots, id, week, day, weeks, team, slotOf }) {
+  nextStart({ plan, windows, spans, slots, id, week, day, weeks, slotOf }) {
     const nextDay = (day + 1) % 7;
     const nextWeek = day === 6 ? (week + 1) % weeks : week;
     const window = windows[nextDay];
-    if (!window || !plan[nextWeek][id]?.[nextDay]) return null;
+    const team = plan[nextWeek][id]?.[nextDay] ?? -1;
+    if (!window || team < 0) return null;
     return MINUTES_PER_DAY + this.placement.slotStart(window, slots[nextDay], slotOf(team, nextDay), spans[nextDay]);
   }
 
   buildAlternating({ windows, role, people, limits, weeks }) {
     const longest = windows.filter(Boolean).sort((a, b) => b.length - a.length)[0] ?? null;
-    const { posts, assignments } = this.alternatingPlanner.plan({ people, minStaff: role.minStaff, window: longest, shiftMinutes: limits.shiftMinutes });
+    const shiftNeed = this.alternatingShiftNeed(longest, role, limits);
+    const { posts, assignments } = this.alternatingPlanner.plan({ people, shiftNeed, window: longest, shiftMinutes: limits.shiftMinutes });
+    const demand = windows.map((w) => demandOf(w, role));
     const cells = new Map(people.map((p) => [p.id, Array.from({ length: weeks }, () => Array(7).fill(null))]));
     const coverage = Array.from({ length: weeks }, () => Array(7).fill(null));
 
@@ -212,7 +226,6 @@ export class ScheduleBuilder {
         const window = windows[day];
         const parity = (week * 7 + day) % 2;
         const shifts = [];
-        const onDuty = new Set();
         for (const p of people) {
           const a = assignments.get(p.id);
           // An unavailable day in 12x36 is an absence: the post is left uncovered that day.
@@ -227,19 +240,16 @@ export class ScheduleBuilder {
           }
           const shift = { employeeId: p.id, start, end, work: end - start, breakMinutes: 0, overtime: 0, layer: a.layer, slot: a.shift, extra: a.extra };
           shifts.push(shift);
-          if (!a.extra) onDuty.add(`${a.shift}:${a.layer}`);
           cells.get(p.id)[week][day] = this.workCell(shift);
         }
-        // Posts nobody holds on this day stay uncovered for the whole shift.
-        let uncovered = 0;
+        // Hours when fewer people are on duty than the demand asks for stay uncovered.
         let required = 0;
         for (const post of window ? posts : []) {
           const { start, end } = this.alternatingPlanner.shiftTimes(window, post.shift, limits.shiftMinutes);
-          if (end <= start) continue;
-          required += 1;
-          if (!onDuty.has(`${post.shift}:${post.layer}`)) uncovered += end - start;
+          if (end > start) required += 1;
         }
-        coverage[week][day] = this.coverageCell(window, role, {
+        const uncovered = shortfallMinutes(demand[day], shifts);
+        coverage[week][day] = this.coverageCell(demand[day], {
           shifts,
           required,
           present: shifts.length,
@@ -271,12 +281,23 @@ export class ScheduleBuilder {
     };
   }
 
-  coverageCell(window, role, placed) {
+  // People each 12-hour shift of the day needs: the most the demand asks for during it.
+  alternatingShiftNeed(window, role, limits) {
+    if (!window) return [];
+    const demand = demandOf(window, role);
+    const shifts = Math.ceil(window.length / limits.shiftMinutes);
+    return Array.from({ length: shifts }, (_, shift) => {
+      const { start, end } = this.alternatingPlanner.shiftTimes(window, shift, limits.shiftMinutes);
+      return peakOf(demand, start, end);
+    });
+  }
+
+  coverageCell(demand, placed) {
     return {
-      open: Boolean(window),
+      open: demand.length > 0,
       required: placed.required,
       present: placed.present,
-      requiredMinutes: window ? window.length * role.minStaff : 0,
+      requiredMinutes: demandMinutes(demand),
       gapMinutes: placed.gapMinutes,
       overtimeMinutes: placed.overtimeMinutes,
       uncoveredMinutes: placed.uncoveredMinutes,

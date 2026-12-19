@@ -1,3 +1,5 @@
+import { hasDemand } from '../lib/demand.js';
+
 const MAX_EXTRA_PEOPLE = 60;
 // Below this many minutes a month, a gap or overtime is rounding, not a real need.
 const NEGLIGIBLE_MINUTES = 1;
@@ -59,7 +61,7 @@ export class StaffingAdvisor {
       };
 
       const lowerBound = this.lowerBound({ days, role, limits });
-      const needsStaff = role.minStaff > 0;
+      const needsStaff = hasDemand(role);
       const current = needsStaff ? evaluate(0) : null;
 
       // Hires that remove every gap, so no overtime is needed.
@@ -108,11 +110,11 @@ export class StaffingAdvisor {
   lowerBound({ days, role, limits }) {
     const windows = this.builder.windows(days);
     if (limits.regime.kind === 'alternating') {
-      const longest = Math.max(0, ...windows.filter(Boolean).map((w) => w.length));
-      return role.minStaff * Math.ceil(longest / limits.shiftMinutes) * 2;
+      const longest = windows.filter(Boolean).sort((a, b) => b.length - a.length)[0] ?? null;
+      return this.builder.alternatingShiftNeed(longest, role, limits).reduce((s, n) => s + n, 0) * 2;
     }
-    const span = this.builder.limitsService.spanFor(limits, limits.dailyMinutes);
-    const weekly = windows.reduce((s, w) => s + (w ? this.builder.placement.required(w.length, Math.min(span, w.length), role.minStaff) : 0), 0);
+    const { teamNeed } = this.builder.layout({ windows, role, limits });
+    const weekly = teamNeed.flat().reduce((s, n) => s + n, 0);
     return Math.ceil(weekly / limits.workDays);
   }
 }

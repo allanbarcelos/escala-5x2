@@ -87,6 +87,11 @@ for (const sector of db['sectors.json'].sectors) {
     if (!a.roles?.length) errors.push(`${where}: at least one role is required`);
     for (const role of a.roles ?? []) {
       if (!role.name || !Number.isInteger(role.minStaff) || role.minStaff < 0) errors.push(`${where}: role needs a name and an integer minStaff ≥ 0`);
+      for (const band of role.bands ?? []) {
+        if (!TIME.test(band.from ?? '') || !TIME.test(band.to ?? '') || band.from === band.to || !Number.isInteger(band.staff) || band.staff < 0) {
+          errors.push(`${where}: band of "${role.name}" needs from/to "HH:MM" (different) and an integer staff ≥ 0`);
+        }
+      }
     }
     const covered = new Set();
     for (const [key, hours] of Object.entries(a.hours ?? {})) {

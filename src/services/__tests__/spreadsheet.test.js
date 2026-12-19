@@ -43,11 +43,14 @@ describe('registration spreadsheet', () => {
     data.employees[1].unavailableDays[5] = true;
     data.employees[2].shiftPreference = 'late';
     data.employees[3].salary = 2100.5;
+    data.roles[0].bands = [{ id: 'b1', from: '11:30', to: '14:30', staff: 4 }, { id: 'b2', from: '22:00', to: '06:00', staff: 1 }];
     const { data: back, report } = sheets.parseRegistration(bookOf(sheets.registrationModel(data)), services.formDefaults.defaults());
     expect(report.errors).toEqual([]);
     expect(report.warnings).toEqual([]);
     expect(back.activityId).toBe('supermercado');
     expect(back.roles.map((r) => [r.name, r.minStaff])).toEqual(data.roles.map((r) => [r.name, r.minStaff]));
+    const bands = (roles) => roles.map((r) => r.bands.map(({ id: _id, ...b }) => b));
+    expect(bands(back.roles)).toEqual(bands(data.roles));
     expect(back.days).toEqual(data.days);
     const strip = (list, roles) => list.map(({ id: _id, roleId, ...e }) => ({ ...e, role: roles.find((r) => r.id === roleId).name }));
     expect(strip(back.employees, back.roles)).toEqual(strip(data.employees, data.roles));
@@ -83,7 +86,7 @@ describe('registration spreadsheet', () => {
     data.employees[0].name = 'Zé da Farmácia';
     const blob = await writeXlsx(sheets.registrationModel(data));
     const book = await readXlsx(await blob.arrayBuffer());
-    expect(Object.keys(book)).toEqual(Object.values({ a: t.sheets.instructions, b: t.sheets.employees, c: t.sheets.roles, d: t.sheets.hours, e: t.sheets.company }));
+    expect(Object.keys(book)).toEqual(Object.values({ a: t.sheets.instructions, b: t.sheets.employees, c: t.sheets.roles, f: t.sheets.bands, d: t.sheets.hours, e: t.sheets.company }));
     const { data: back, report } = sheets.parseRegistration(book, services.formDefaults.defaults());
     expect(report.errors).toEqual([]);
     expect(back.employees.map((e) => e.name)).toEqual(data.employees.map((e) => e.name));

@@ -41,7 +41,7 @@ Without it, the site uses today's date in Brazil (America/Sao_Paulo). A date the
 ## What the user does
 
 1. **Ramo:** picks one of 10 sectors and 33 activities (commerce, food service, health, industry, services, security and cleaning, hotels, transport, farming, domestic employers). The activity brings typical opening hours, roles and minimum staff, the Sunday rule and the schedule types it may use (5x2, 12x36, 6-hour rotating shifts).
-2. **Funcionamento:** adjusts opening days and hours (past midnight and 24-hour operation included) and how many people each role needs at the same time.
+2. **Funcionamento:** adjusts opening days and hours (past midnight and 24-hour operation included), how many people each role needs at the same time and, optionally, time bands with another number (e.g. 3 waiters from 11:30 to 14:30, 1 doorman from 19:00 to 07:00).
 3. **Funcionários:** registers people one by one or in bulk, or downloads the spreadsheet template, fills it and imports it. Per person: name, role, weekly hours, salary (optional; blank means the minimum wage), preferred shift, fixed day off, days they cannot work.
 4. **Escala:** gets the schedule for a full cycle of weeks with dates, staff present against staff needed, monthly overtime and its cost, night hours, compliance warnings and, per role, an **overtime or hire?** comparison: how many hires are unavoidable to keep the opening hours, how many remove all overtime, and which option costs least per month (new salaries + overtime + an adjustable indirect cost of overtime for fatigue, sick days and contingencies, 20% by default). Without a salary, the minimum wage is used and the page says so. It can be printed (every week, landscape) or downloaded as an Excel spreadsheet.
 
@@ -56,6 +56,7 @@ Without it, the site uses today's date in Brazil (America/Sao_Paulo). A date the
 | `Instruções` | how to fill it in |
 | `Funcionários` | one row per person: name, role (dropdown from `Funções`), weekly hours, monthly salary, preferred shift (dropdown), fixed day off (dropdown), one Sim/Não column per day they cannot work (dropdown) |
 | `Funções` | role and how many people at the same time |
+| `Faixas` | optional: role, from, to and how many people in that part of the day |
 | `Funcionamento` | day, open (Sim/Não), opening and closing time (HH:MM) |
 | `Empresa` | sector, activity and schedule type, so an exported registration restores them |
 
@@ -109,11 +110,11 @@ The end-to-end check used during development runs axe-core (WCAG 2 A/AA and best
 
 ## How the schedule is built
 
-1. **Turns.** For each role and day, the opening window is split into the fewest turns of one full shift (work + break) that cover it; the role needs `minStaff × turns` people that day.
-2. **Fixed turns.** Each person gets a home turn (opening, middle or closing), in proportion to each turn's weekly need and to their preference. Fixed turns keep the 11 hours between shifts and make the schedule predictable.
-3. **Rest days.** `RestDayPlanner` plans the whole role week by week: closed days, unavailable days and the fixed rest day are always off; nobody works more than `7 − restDays` days; Sunday off rotates (every 3 weeks in commerce, 4 elsewhere, 7 before the amendment); a person never works two days in a row when their turn would leave less than 11 hours between them. A greedy start is improved by single and two-person moves, minimising shortage per day and per turn (squared, to spread it), then surplus, and rewarding rest days together.
+1. **Turns and demand.** For each role and day, the opening window is split into the fewest turns of one full shift (work + break) that cover it. Demand is the role's minimum all day, or the band's count where there is a time band (`lib/demand.js`). The i-th person needed at a moment is a "layer" that gets the fewest turns covering the hours where demand exceeds i: without bands every layer takes every turn (`minStaff × turns`); a lunch band adds only the turn that covers lunch.
+2. **Home turns.** Each person gets a home turn (opening, middle or closing), in proportion to each turn's weekly need and to their preference. Home turns keep the 11 hours between shifts and make the schedule predictable; a person works another turn only on a day when that removes a shortage (step 3).
+3. **Rest days.** `RestDayPlanner` plans the whole role week by week: closed days, unavailable days and the fixed rest day are always off; nobody works more than `7 − restDays` days; Sunday off rotates (every 3 weeks in commerce, 4 elsewhere, 7 before the amendment); a person never works two days in a row in turns that leave less than 11 hours between them, Sunday to the next week's Monday included. Switching someone's turn on a day costs less than a shortage and more than any surplus, so it only happens when it fills a hole (e.g. a 24-hour post in 5x2 closes with 5 people, not 6). A greedy start is improved by single and two-person moves, minimising shortage per day and per turn (squared, to spread it), then surplus, and rewarding rest days together.
 4. **Placement.** On each day people work their home turn; to fill a hole they may be lent to another turn only if that keeps 11 hours before and after. Remaining holes are covered with overtime by the neighbouring shift (up to 2 hours, again only if legal); what is left is reported as uncovered.
-5. **12x36.** Posts (day and night shift × people needed) are held by pairs alternating days; a short team fills one person per shift before doubling any. At 40 hours, the weekly average above the limit is shown as overtime to compensate or pay.
+5. **12x36.** Posts (day and night shift × people the demand asks for in each) are held by pairs alternating days, in the order the days are lived: with 4 doormen, A 7h–19h, B 19h–7h, C 7h–19h, D 19h–7h, then A and B again. A short team fills one person per shift before doubling any, and people beyond the posts reinforce the shifts in turn. At 40 hours, the weekly average above the limit is shown as overtime to compensate or pay.
 6. **Check and advice.** `ComplianceService` re-checks the finished schedule (rest days, daily and weekly limits, overtime cap, 11 hours including the turn of the cycle, Sunday rotation, unavailable days). `StaffingAdvisor` rebuilds each role with extra unrestricted people to find how many hires are unavoidable (without them not even the allowed overtime covers the opening hours), how many remove all overtime and gaps, the minimum team and, for each size in between, the monthly cost (new salaries at the role's average or the minimum wage + overtime + indirect cost).
 
 The test suite builds every activity × regime × stage of the amendment with teams around the suggested size and asserts there is no legal error.
@@ -124,7 +125,7 @@ The test suite builds every activity × regime × stage of the amendment with te
 |---|---|
 | `labor-rules.json` | workweek per stage (44 → 42 → 40 h, rest days, daily limit, divisor), overtime cap and premium, breaks, Sunday rotation, night period, minimum wage per year, default indirect cost of overtime |
 | `regimes.json` | schedule types: `5x2`, `12x36` (alternating), `revezamento` (6-hour turns) |
-| `sectors.json` | sectors → activities with default hours, roles with `minStaff`, allowed regimes, Sunday rotation and activity limits (e.g. call centres) |
+| `sectors.json` | sectors → activities with default hours, roles with `minStaff` (and optional `bands`: `from`, `to`, `staff`), allowed regimes, Sunday rotation and activity limits (e.g. call centres) |
 | `sources.json` | legal sources and how they are grouped on the page |
 | `content.json` | callouts, explainers, method cards, compliance issue texts, labels, footer |
 | `form-text.json` | step titles and intros, day names, shift preferences, spreadsheet sheets, columns and instructions |

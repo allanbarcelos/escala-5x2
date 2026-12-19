@@ -1,3 +1,5 @@
+import { hasDemand } from '../lib/demand.js';
+
 const SUNDAY = 6;
 const MINUTES_PER_DAY = 1440;
 
@@ -60,7 +62,7 @@ export class ComplianceService {
 
     for (const { role, coverage } of schedule.roles) {
       const members = schedule.employees.filter((e) => e.employee.roleId === role.id).length;
-      if (role.minStaff > 0 && members === 0) {
+      if (hasDemand(role) && members === 0) {
         issues.push({ code: 'noEmployees', severity: 'warning', roleId: role.id, vars: { role: role.name } });
         continue;
       }

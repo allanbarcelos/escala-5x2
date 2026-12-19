@@ -77,6 +77,17 @@ export class SpreadsheetService {
           blankRows: 10,
         },
         {
+          name: t.sheets.bands,
+          columns: [
+            { header: t.bandColumns.role, width: 32, validation: { type: 'list', range: roleRange } },
+            { header: t.bandColumns.from, width: 14, type: 'text' },
+            { header: t.bandColumns.to, width: 14, type: 'text' },
+            { header: t.bandColumns.staff, width: 22, type: 'number', validation: { type: 'whole', min: 0, max: 50 } },
+          ],
+          rows: data.roles.flatMap((r) => (r.bands ?? []).map((b) => [r.name, b.from, b.to, b.staff])),
+          blankRows: 10,
+        },
+        {
           name: t.sheets.hours,
           columns: [
             { header: t.hoursColumns.day, width: 18, locked: true },
@@ -215,9 +226,27 @@ export class SpreadsheetService {
         const min = number(cells[1]);
         if (!blank(cells[1]) && (min === null || min < 0)) warn(t.sheets.roles, row, `mínimo inválido para “${name}”; usamos 1.`);
         const existing = data.roles.find((r) => norm(r.name) === norm(name));
-        fromSheet.push({ id: existing?.id ?? `role-x${fromSheet.length + 1}`, name, minStaff: min === null || min < 0 ? 1 : Math.min(50, Math.round(min)) });
+        fromSheet.push({ id: existing?.id ?? `role-x${fromSheet.length + 1}`, name, minStaff: min === null || min < 0 ? 1 : Math.min(50, Math.round(min)), bands: existing?.bands ?? [] });
       });
       if (fromSheet.length) roles = fromSheet.slice(0, MAX_ROLES);
+    }
+
+    // Time bands: when the sheet exists it replaces the bands of every role.
+    const bandsSheet = sheet(t.sheets.bands);
+    if (bandsSheet) {
+      const byRole = new Map(roles.map((r) => [r.id, []]));
+      rowsOf(bandsSheet).forEach(({ row, cells }) => {
+        if (cells.every(blank)) return;
+        const role = roles.find((r) => norm(r.name) === norm(cells[0]));
+        const from = time(cells[1]);
+        const to = time(cells[2]);
+        const staff = number(cells[3]);
+        if (!role) return warn(t.sheets.bands, row, `função “${text(cells[0])}” não está na aba ${t.sheets.roles}; ignoramos a faixa.`);
+        if (!from || !to || from === to) return warn(t.sheets.bands, row, `horário inválido na faixa de “${role.name}” (use 11:30 e 14:30); ignoramos a faixa.`);
+        if (staff === null || staff < 0) return warn(t.sheets.bands, row, `número de pessoas inválido na faixa de “${role.name}”; ignoramos a faixa.`);
+        byRole.get(role.id).push({ id: `band-x${row}`, from, to, staff: Math.min(50, Math.round(staff)) });
+      });
+      roles = roles.map((r) => ({ ...r, bands: byRole.get(r.id) }));
     }
 
     // Opening hours: one row per day, matched by the day name.
@@ -260,7 +289,7 @@ export class SpreadsheetService {
         role = rolesNow[0];
         warn(s, row, `${name} sem função; colocamos em “${role.name}”.`);
       } else if (!role) {
-        role = { id: `role-x${rolesNow.length + 1}`, name: roleText, minStaff: 1 };
+        role = { id: `role-x${rolesNow.length + 1}`, name: roleText, minStaff: 1, bands: [] };
         rolesNow.push(role);
         report.rolesCreated.push(roleText);
         warn(s, row, `a função “${roleText}” não estava na aba ${t.sheets.roles}; criamos com mínimo de 1 pessoa.`);

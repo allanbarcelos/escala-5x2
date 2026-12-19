@@ -15,7 +15,7 @@ export class FormDefaultsService {
       activityId: '',
       regime: '5x2',
       days: DEFAULT_DAYS.map((d) => ({ ...d })),
-      roles: [{ id: 'role-1', name: 'Atendente', minStaff: 1 }],
+      roles: [{ id: 'role-1', name: 'Atendente', minStaff: 1, bands: [] }],
       employees: [],
       // Indirect cost of overtime as a fraction of its pay; null uses the database default.
       overtimeIndirectRate: null,
@@ -47,7 +47,12 @@ export class FormDefaultsService {
   applyActivity(data, sectorId, activityId) {
     const context = this.sectorService.resolve(sectorId, activityId);
     if (!context) return { ...data, sectorId, activityId: '' };
-    const roles = context.activity.roles.map((r, i) => ({ id: `role-${i + 1}`, name: r.name, minStaff: r.minStaff }));
+    const roles = context.activity.roles.map((r, i) => ({
+      id: `role-${i + 1}`,
+      name: r.name,
+      minStaff: r.minStaff,
+      bands: (r.bands ?? []).map((b, k) => ({ id: `band-${i + 1}-${k + 1}`, from: b.from, to: b.to, staff: b.staff })),
+    }));
     const oldRoles = new Map(data.roles.map((r) => [r.id, r.name]));
     const employees = data.employees.map((e) => {
       const match = roles.find((r) => r.name === oldRoles.get(e.roleId));
