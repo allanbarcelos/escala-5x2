@@ -1,155 +1,157 @@
-# Escala 5x2 — work schedule planner for the end of the 6x1 week
+# Escala 5x2 — montador de escala para o fim da jornada 6x1
 
-Single-page React (Vite + Tailwind CSS) app that helps a Brazilian business owner organise their team's schedule under Constitutional Amendment 141/2026, which ended the 6x1 week: up to 42 hours and two weekly rest days from 16/12/2026, and 40 hours from 16/12/2027. The owner picks the business sector and activity, sets opening hours and how many people each role needs at the same time, registers the employees (on screen or in an Excel spreadsheet) and gets a legal schedule with the least overtime possible, plus how many hires would remove the rest. The UI is in Brazilian Portuguese because that is the target audience.
+**Português** | [English](README.en.md)
+
+Aplicação React de página única (Vite + Tailwind CSS) que ajuda o empresário brasileiro a organizar a escala da equipe de acordo com a Emenda Constitucional 141/2026, que acabou com a jornada 6x1: até 42 horas e duas folgas semanais a partir de 16/12/2026, e 40 horas a partir de 16/12/2027. O empresário escolhe o ramo e a atividade, define o horário de funcionamento e quantas pessoas cada função precisa ao mesmo tempo, cadastra os funcionários (na tela ou em planilha Excel) e recebe uma escala dentro da lei com o mínimo possível de hora extra, além de quantas contratações eliminariam o restante.
 
 **Site:** https://allanbarcelos.github.io/escala-5x2/
 
-## Privacy
+## Privacidade
 
-Employee data never leaves the browser:
+Os dados dos funcionários nunca saem do navegador:
 
-- the form is kept only in the browser's `localStorage`, under the key `escala-5x2:v1`;
-- there is no server, database, login, cookie or analytics;
-- spreadsheets are created and read in the browser (ExcelJS, loaded only when used); nothing is uploaded;
-- "Apagar todos os dados" removes the key.
+- o formulário fica guardado apenas no `localStorage` do navegador, na chave `escala-5x2:v1`;
+- não há servidor, banco de dados, login, cookie nem analytics;
+- as planilhas são criadas e lidas no próprio navegador (ExcelJS, carregado só quando usado); nada é enviado;
+- "Apagar todos os dados" remove a chave.
 
-The site says so in the hero, at the top of the employee step, in the live summary and in the spreadsheet panel.
+O site informa isso no topo da página, no início da etapa de funcionários, no resumo ao vivo e no painel de planilhas.
 
-## Run
+## Como rodar
 
 ```
 npm install
 npm run dev          # http://localhost:5173
-npm test             # engine, legal checks, spreadsheet and render tests
+npm test             # testes do motor, das regras legais, das planilhas e de renderização
 npm run lint         # oxlint
-npm run db:validate  # checks the JSON database
-npm run build        # validates the database, runs the tests, then builds dist/
+npm run db:validate  # valida o banco de dados JSON
+npm run build        # valida o banco, roda os testes e gera dist/
 ```
 
-Node 22 (`.nvmrc`). Behind a corporate proxy, set `NODE_OPTIONS=--use-system-ca` before `npm install`.
+Node 22 (`.nvmrc`). Atrás de proxy corporativo, defina `NODE_OPTIONS=--use-system-ca` antes do `npm install`.
 
-Preview the rules in force on another date with `?data=YYYY-MM-DD`:
+Para ver as regras em vigor em outra data, use `?data=AAAA-MM-DD`:
 
-- `?data=2026-12-10`: before the amendment (44 hours, one weekly rest day, 6x1 allowed);
-- `?data=2027-03-01`: first stage (42 hours, two rest days, up to 8h24 a day);
-- `?data=2027-12-16`: second stage (40 hours, 8 hours a day).
+- `?data=2026-12-10`: antes da emenda (44 horas, uma folga semanal, 6x1 permitida);
+- `?data=2027-03-01`: primeira etapa (42 horas, duas folgas, até 8h24 por dia);
+- `?data=2027-12-16`: segunda etapa (40 horas, 8 horas por dia).
 
-Without it, the site uses today's date in Brazil (America/Sao_Paulo). A date the database does not cover falls back to today.
+Sem o parâmetro, o site usa a data de hoje no Brasil (America/Sao_Paulo). Uma data que o banco não cobre volta para hoje.
 
-## What the user does
+## O que o usuário faz
 
-1. **Ramo:** picks one of 10 sectors and 33 activities (commerce, food service, health, industry, services, security and cleaning, hotels, transport, farming, domestic employers). The activity brings typical opening hours, roles and minimum staff, the Sunday rule and the schedule types it may use (5x2, 12x36, 6-hour rotating shifts).
-2. **Funcionamento:** adjusts opening days and hours (past midnight and 24-hour operation included) and how many people each role needs at the same time.
-3. **Funcionários:** registers people one by one or in bulk, or downloads the spreadsheet template, fills it and imports it. Per person: name, role, weekly hours, salary (optional, only for the overtime cost), preferred shift, fixed day off, days they cannot work.
-4. **Escala:** gets the schedule for a full cycle of weeks with dates, staff present against staff needed, monthly overtime and its cost, night hours, compliance warnings and the hires that would remove all overtime. It can be printed (every week, landscape) or downloaded as an Excel spreadsheet.
+1. **Ramo:** escolhe um de 10 setores e 33 atividades (comércio, alimentação, saúde, indústria, serviços, segurança e limpeza, hotelaria, transporte, agropecuária, empregador doméstico). A atividade traz o horário de funcionamento típico, as funções e o quadro mínimo, a regra de domingos e os tipos de escala permitidos (5x2, 12x36, turnos de revezamento de 6 horas).
+2. **Funcionamento:** ajusta os dias e horários de funcionamento (inclusive após a meia-noite e operação 24 horas) e quantas pessoas cada função precisa ao mesmo tempo.
+3. **Funcionários:** cadastra as pessoas uma a uma ou em lote, ou baixa o modelo de planilha, preenche e importa. Por pessoa: nome, função, horas semanais, salário (opcional, só para o custo da hora extra), turno preferido, folga fixa e dias em que não pode trabalhar.
+4. **Escala:** recebe a escala de um ciclo completo de semanas com datas, pessoas presentes contra pessoas necessárias, hora extra mensal e seu custo, horas noturnas, alertas de conformidade e as contratações que eliminariam toda a hora extra. Pode ser impressa (todas as semanas, em paisagem) ou baixada como planilha Excel.
 
-## Excel spreadsheets
+## Planilhas Excel
 
-`SpreadsheetService` turns the form and the schedule into plain spreadsheet models and reads a filled spreadsheet back into the form. `lib/xlsx.js` is the only module that knows the file format: it writes and reads `.xlsx` with ExcelJS, imported dynamically so the 900 kB library is downloaded only when someone imports or exports.
+`SpreadsheetService` transforma o formulário e a escala em modelos simples de planilha e lê de volta para o formulário uma planilha preenchida. `lib/xlsx.js` é o único módulo que conhece o formato do arquivo: grava e lê `.xlsx` com ExcelJS, importado dinamicamente para que a biblioteca de 900 kB só seja baixada quando alguém importa ou exporta.
 
-**Template / registration** (`escala-5x2-modelo.xlsx`, `escala-5x2-cadastro.xlsx`):
+**Modelo / cadastro** (`escala-5x2-modelo.xlsx`, `escala-5x2-cadastro.xlsx`):
 
-| Sheet | Content |
+| Aba | Conteúdo |
 |---|---|
-| `Instruções` | how to fill it in |
-| `Funcionários` | one row per person: name, role (dropdown from `Funções`), weekly hours, monthly salary, preferred shift (dropdown), fixed day off (dropdown), one Sim/Não column per day they cannot work (dropdown) |
-| `Funções` | role and how many people at the same time |
-| `Funcionamento` | day, open (Sim/Não), opening and closing time (HH:MM) |
-| `Empresa` | sector, activity and schedule type, so an exported registration restores them |
+| `Instruções` | como preencher |
+| `Funcionários` | uma linha por pessoa: nome, função (lista de `Funções`), horas semanais, salário mensal, turno preferido (lista), folga fixa (lista), uma coluna Sim/Não para cada dia em que não pode trabalhar (lista) |
+| `Funções` | função e quantas pessoas ao mesmo tempo |
+| `Funcionamento` | dia, aberto (Sim/Não), horário de abertura e de fechamento (HH:MM) |
+| `Empresa` | ramo, atividade e tipo de escala, para que um cadastro exportado os restaure |
 
-The template already carries the roles and hours of the current form. Import accepts what people actually type (`36,5`, `R$ 2.500,00`, `8h`, `08h30`, Excel times, `S`/`X`/`Sim`), creates roles that appear only in `Funcionários`, caps hours at 44, and never rejects the whole file for one bad cell: it fixes or skips the cell and lists every change by sheet and row. A file without the `Funcionários` sheet, larger than 5 MB or that is not `.xlsx` is refused with a message. Importing over an existing registration asks for confirmation and can be undone.
+O modelo já traz as funções e os horários do formulário atual. A importação aceita o que as pessoas realmente digitam (`36,5`, `R$ 2.500,00`, `8h`, `08h30`, horários do Excel, `S`/`X`/`Sim`), cria funções que aparecem só em `Funcionários`, limita as horas a 44 e nunca rejeita o arquivo inteiro por causa de uma célula: corrige ou ignora a célula e lista cada alteração por aba e linha. Um arquivo sem a aba `Funcionários`, maior que 5 MB ou que não seja `.xlsx` é recusado com uma mensagem. Importar sobre um cadastro existente pede confirmação e pode ser desfeito.
 
-**Schedule** (`escala-5x2.xlsx`): `Escala` (every week of the cycle, one row per person, coloured cells), `Cobertura` (present/required per role and day, with gaps) and `Resumo` (days and hours per week, monthly overtime, night hours and cost per person).
+**Escala** (`escala-5x2.xlsx`): `Escala` (todas as semanas do ciclo, uma linha por pessoa, células coloridas), `Cobertura` (presentes/necessários por função e dia, com as faltas) e `Resumo` (dias e horas por semana, hora extra mensal, horas noturnas e custo por pessoa).
 
-Sheet names, column headers, labels and instructions live in `form-text.json` → `spreadsheet`.
+Nomes das abas, cabeçalhos das colunas, rótulos e instruções ficam em `form-text.json` → `spreadsheet`.
 
-## Architecture
+## Arquitetura
 
 ```
 src/
-  db/                 JSON database: labour rules, regimes, sectors/activities, sources and texts
-  repositories/       read the database and resolve the version in force on the reference date
-  services/           scheduling engine and business rules (one responsibility each) + container.js
-  context/            services (ServicesProvider) and feedback (confirmation dialog, toasts)
+  db/                 banco de dados JSON: regras trabalhistas, regimes, setores/atividades, fontes e textos
+  repositories/       leem o banco e resolvem a versão em vigor na data de referência
+  services/           motor da escala e regras de negócio (uma responsabilidade cada) + container.js
+  context/            serviços (ServicesProvider) e feedback (diálogo de confirmação, toasts)
   hooks/              useServices, useFeedback, usePersistentState, useAnimatedNumber, useFormText
-  lib/                dates, time, numbers, templates, download, xlsx adapter, scroll
-  components/ui/      generic UI: fields, callouts, explainers, tables, tabs, dialog, toasts, icons
-  components/layout/  header, hero, rules, method, sources, footer
-  features/wizard/    stepper, navigation, live summary, step list (steps.js)
-  features/steps/     one folder per step
-scripts/validate-db.mjs   database validation run before every build
+  lib/                datas, horários, números, templates, download, adaptador xlsx, rolagem
+  components/ui/      UI genérica: campos, avisos, explicações, tabelas, abas, diálogo, toasts, ícones
+  components/layout/  cabeçalho, topo, regras, método, fontes, rodapé
+  features/wizard/    stepper, navegação, resumo ao vivo, lista de etapas (steps.js)
+  features/steps/     uma pasta por etapa
+scripts/validate-db.mjs   validação do banco executada antes de cada build
 ```
 
-- **Single responsibility:** `LimitsService` (weekly/daily limits, breaks, overtime cap for a date, regime and activity), `SectorService` (activity defaults, allowed regimes, Sunday rotation, notes), `RestDayPlanner` (which days each person works), `ShiftPlacementService` (turns of a day, lending between turns, overtime), `AlternatingPlanner` (12x36), `ScheduleBuilder` (the whole cycle), `OvertimeService` (monthly hours and cost), `ComplianceService` (independent legal check of the result), `StaffingAdvisor` (hires needed for zero overtime), `SpreadsheetService` (spreadsheet models and import), `FormDefaultsService` / `FormStateService` (initial form, restoring stored data), and `ScheduleCalculator`, which only orchestrates them.
-- **Open/closed:** new sectors, activities, regimes, rule stages and texts are added to the database, not to the code.
-- **Liskov:** every repository extends `VersionedRepository` and resolves versions the same way.
-- **Interface segregation:** components receive only the data they use.
-- **Dependency inversion:** services receive repositories in their constructor; the UI receives services through `ServicesProvider`. `repositories/database.js` is the only module that knows the data comes from JSON files, and `lib/xlsx.js` the only one that knows about Excel.
+- **Responsabilidade única:** `LimitsService` (limites semanais/diários, intervalos, teto de hora extra para uma data, regime e atividade), `SectorService` (padrões da atividade, regimes permitidos, rodízio de domingos, observações), `RestDayPlanner` (em quais dias cada pessoa trabalha), `ShiftPlacementService` (turnos do dia, empréstimo entre turnos, hora extra), `AlternatingPlanner` (12x36), `ScheduleBuilder` (o ciclo inteiro), `OvertimeService` (horas mensais e custo), `ComplianceService` (verificação legal independente do resultado), `StaffingAdvisor` (contratações necessárias para zerar a hora extra), `SpreadsheetService` (modelos de planilha e importação), `FormDefaultsService` / `FormStateService` (formulário inicial, restauração dos dados guardados) e `ScheduleCalculator`, que apenas os orquestra.
+- **Aberto/fechado:** novos setores, atividades, regimes, etapas de regra e textos são adicionados ao banco, não ao código.
+- **Liskov:** todo repositório estende `VersionedRepository` e resolve versões da mesma forma.
+- **Segregação de interfaces:** os componentes recebem só os dados que usam.
+- **Inversão de dependência:** os serviços recebem os repositórios no construtor; a UI recebe os serviços pelo `ServicesProvider`. `repositories/database.js` é o único módulo que sabe que os dados vêm de arquivos JSON, e `lib/xlsx.js` o único que conhece o Excel.
 
 ### Interface
 
-- **Tailwind CSS 4** (`@tailwindcss/vite`). Colours are semantic tokens (`bg-surface`, `text-muted`, `border-line`, `bg-brand`…) defined as CSS variables in `src/index.css`, with a dark palette that follows the system setting. A few component classes (`card`, `btn`, `input`, `panel`, `badge`) live in `@layer components`.
-- **Font Awesome** (free solid icons, imported one by one in `components/ui/icons.js`). No emoji. Icons are decorative (`aria-hidden`) unless they stand alone, in which case `Icon` takes a `label`.
+- **Tailwind CSS 4** (`@tailwindcss/vite`). As cores são tokens semânticos (`bg-surface`, `text-muted`, `border-line`, `bg-brand`…) definidos como variáveis CSS em `src/index.css`, com uma paleta escura que segue a configuração do sistema. Algumas classes de componente (`card`, `btn`, `input`, `panel`, `badge`) ficam em `@layer components`.
+- **Font Awesome** (ícones sólidos gratuitos, importados um a um em `components/ui/icons.js`). Sem emoji. Os ícones são decorativos (`aria-hidden`), a menos que apareçam sozinhos; nesse caso `Icon` recebe um `label`.
 
-### Accessibility
+### Acessibilidade
 
-Target: WCAG 2.1 AA.
+Meta: WCAG 2.1 AA.
 
-- Text contrast at least 4.5:1 in light and dark mode; links in text are underlined; status never relies on colour alone (cells say "Folga", "Fechado", "+2h hora extra", "falta 3h36").
-- Native controls everywhere: radio cards, checkboxes, selects, `<dialog>` for confirmations (focus trapped and returned, Esc closes, the safe button is focused for destructive actions).
-- Week tabs follow the WAI-ARIA tabs pattern (arrows, Home, End); employee cards are disclosure buttons with `aria-expanded`.
-- Every field has a label; hints and errors are linked with `aria-describedby` and `aria-invalid`; blocking messages use `role="alert"`; results, toasts and import reports are announced through live regions.
-- Skip link, visible focus ring, focus moves to the step heading when the step changes and to the section after an in-page link.
-- `prefers-reduced-motion` turns off animations and smooth scrolling; touch targets are at least 40 px.
-- Print stylesheet: landscape, every week of the cycle, without navigation.
+- Contraste de texto de no mínimo 4.5:1 nos modos claro e escuro; links no texto são sublinhados; o status nunca depende só da cor (as células dizem "Folga", "Fechado", "+2h hora extra", "falta 3h36").
+- Controles nativos em todo lugar: cartões de rádio, checkboxes, selects, `<dialog>` para confirmações (foco preso e devolvido, Esc fecha, o botão seguro recebe o foco em ações destrutivas).
+- As abas de semana seguem o padrão de abas WAI-ARIA (setas, Home, End); os cartões de funcionário são botões de expansão com `aria-expanded`.
+- Todo campo tem rótulo; dicas e erros são ligados com `aria-describedby` e `aria-invalid`; mensagens bloqueantes usam `role="alert"`; resultados, toasts e relatórios de importação são anunciados por regiões live.
+- Link para pular ao conteúdo, anel de foco visível; o foco vai para o título da etapa quando a etapa muda e para a seção após um link interno.
+- `prefers-reduced-motion` desliga as animações e a rolagem suave; alvos de toque têm no mínimo 40 px.
+- Folha de estilo de impressão: paisagem, todas as semanas do ciclo, sem navegação.
 
-The end-to-end check used during development runs axe-core (WCAG 2 A/AA and best practices) on every step, in light and dark mode, with no violations.
+A verificação de ponta a ponta usada no desenvolvimento roda o axe-core (WCAG 2 A/AA e boas práticas) em todas as etapas, nos modos claro e escuro, sem nenhuma violação.
 
-## How the schedule is built
+## Como a escala é montada
 
-1. **Turns.** For each role and day, the opening window is split into the fewest turns of one full shift (work + break) that cover it; the role needs `minStaff × turns` people that day.
-2. **Fixed turns.** Each person gets a home turn (opening, middle or closing), in proportion to each turn's weekly need and to their preference. Fixed turns keep the 11 hours between shifts and make the schedule predictable.
-3. **Rest days.** `RestDayPlanner` plans the whole role week by week: closed days, unavailable days and the fixed rest day are always off; nobody works more than `7 − restDays` days; Sunday off rotates (every 3 weeks in commerce, 4 elsewhere, 7 before the amendment); a person never works two days in a row when their turn would leave less than 11 hours between them. A greedy start is improved by single and two-person moves, minimising shortage per day and per turn (squared, to spread it), then surplus, and rewarding rest days together.
-4. **Placement.** On each day people work their home turn; to fill a hole they may be lent to another turn only if that keeps 11 hours before and after. Remaining holes are covered with overtime by the neighbouring shift (up to 2 hours, again only if legal); what is left is reported as uncovered.
-5. **12x36.** Posts (day and night shift × people needed) are held by pairs alternating days; a short team fills one person per shift before doubling any. At 40 hours, the weekly average above the limit is shown as overtime to compensate or pay.
-6. **Check and advice.** `ComplianceService` re-checks the finished schedule (rest days, daily and weekly limits, overtime cap, 11 hours including the turn of the cycle, Sunday rotation, unavailable days). `StaffingAdvisor` rebuilds each role with extra unrestricted people to find how many hires remove all overtime and gaps, and the minimum team.
+1. **Turnos.** Para cada função e dia, o horário de funcionamento é dividido no menor número de turnos de uma jornada completa (trabalho + intervalo) que o cobrem; a função precisa de `minStaff × turnos` pessoas naquele dia.
+2. **Turnos fixos.** Cada pessoa recebe um turno de origem (abertura, intermediário ou fechamento), em proporção à necessidade semanal de cada turno e à sua preferência. Turnos fixos mantêm as 11 horas entre jornadas e tornam a escala previsível.
+3. **Folgas.** `RestDayPlanner` planeja a função inteira semana a semana: dias fechados, dias indisponíveis e a folga fixa são sempre folga; ninguém trabalha mais que `7 − folgas` dias; a folga de domingo faz rodízio (a cada 3 semanas no comércio, 4 nos demais, 7 antes da emenda); uma pessoa nunca trabalha dois dias seguidos quando o turno deixaria menos de 11 horas entre eles. Uma solução gulosa inicial é melhorada com trocas de uma e de duas pessoas, minimizando a falta por dia e por turno (ao quadrado, para distribuí-la), depois a sobra, e favorecendo folgas juntas.
+4. **Alocação.** Em cada dia as pessoas trabalham no seu turno de origem; para cobrir um buraco, podem ser emprestadas a outro turno só se isso mantiver 11 horas antes e depois. Os buracos restantes são cobertos com hora extra do turno vizinho (até 2 horas, também só se for legal); o que sobra é informado como descoberto.
+5. **12x36.** Os postos (turno diurno e noturno × pessoas necessárias) são ocupados por duplas que alternam os dias; uma equipe reduzida preenche uma pessoa por turno antes de dobrar qualquer um. Com 40 horas, a média semanal acima do limite aparece como hora extra a compensar ou pagar.
+6. **Verificação e recomendação.** `ComplianceService` verifica de novo a escala pronta (folgas, limites diário e semanal, teto de hora extra, 11 horas inclusive na virada do ciclo, rodízio de domingos, dias indisponíveis). `StaffingAdvisor` remonta cada função com pessoas extras sem restrições para descobrir quantas contratações eliminam toda a hora extra e as faltas, e a equipe mínima.
 
-The test suite builds every activity × regime × stage of the amendment with teams around the suggested size and asserts there is no legal error.
+A suíte de testes monta todas as combinações de atividade × regime × etapa da emenda com equipes próximas do tamanho sugerido e confirma que não há nenhum erro legal.
 
-## The database (`src/db`)
+## O banco de dados (`src/db`)
 
-| File | Content |
+| Arquivo | Conteúdo |
 |---|---|
-| `labor-rules.json` | workweek per stage (44 → 42 → 40 h, rest days, daily limit, divisor), overtime cap and premium, breaks, Sunday rotation, night period |
-| `regimes.json` | schedule types: `5x2`, `12x36` (alternating), `revezamento` (6-hour turns) |
-| `sectors.json` | sectors → activities with default hours, roles with `minStaff`, allowed regimes, Sunday rotation and activity limits (e.g. call centres) |
-| `sources.json` | legal sources and how they are grouped on the page |
-| `content.json` | callouts, explainers, method cards, compliance issue texts, labels, footer |
-| `form-text.json` | step titles and intros, day names, shift preferences, spreadsheet sheets, columns and instructions |
-| `meta.json` | site name, last review date, repository, developer, sister site |
+| `labor-rules.json` | jornada por etapa (44 → 42 → 40 h, folgas, limite diário, divisor), teto e adicional de hora extra, intervalos, rodízio de domingos, período noturno |
+| `regimes.json` | tipos de escala: `5x2`, `12x36` (alternado), `revezamento` (turnos de 6 horas) |
+| `sectors.json` | setores → atividades com horário padrão, funções com `minStaff`, regimes permitidos, rodízio de domingos e limites da atividade (ex.: call centers) |
+| `sources.json` | fontes legais e como são agrupadas na página |
+| `content.json` | avisos, explicações, cartões do método, textos dos alertas de conformidade, rótulos, rodapé |
+| `form-text.json` | títulos e introduções das etapas, nomes dos dias, preferências de turno, abas, colunas e instruções da planilha |
+| `meta.json` | nome do site, data da última revisão, repositório, desenvolvedor, site irmão |
 
-Hours use day keys (`mon-fri`, `sat`, `sun`, `mon-sun`…) and `["HH:MM", "HH:MM"]`; a closing time at or before the opening time means past midnight, and the same time means 24 hours with the shift change at that time.
+Os horários usam chaves de dia (`mon-fri`, `sat`, `sun`, `mon-sun`…) e `["HH:MM", "HH:MM"]`; um horário de fechamento igual ou anterior ao de abertura significa após a meia-noite, e o mesmo horário significa 24 horas, com a troca de turno nesse horário.
 
-### Versioning
+### Versionamento
 
-Any item can carry `validFrom` / `validTo` (YYYY-MM-DD, inclusive). The site uses what is in force on the reference date (today, or `?data=`):
+Qualquer item pode ter `validFrom` / `validTo` (AAAA-MM-DD, inclusive). O site usa o que está em vigor na data de referência (hoje, ou `?data=`):
 
-- **Single-value tables** (e.g. `workweek`): the active version with the latest `validFrom`. If nothing is active, the most recent past version is used so the site never breaks.
-- **Collections** (sectors, explainers, sources): every active item; when several share the same `id`, the latest wins.
+- **Tabelas de valor único** (ex.: `workweek`): a versão ativa com o `validFrom` mais recente. Se nada estiver ativo, usa a versão passada mais recente para que o site nunca quebre.
+- **Coleções** (setores, explicações, fontes): todos os itens ativos; quando vários têm o mesmo `id`, vale o mais recente.
 
-### Common updates
+### Atualizações comuns
 
-- **New rule stage:** add a version to `workweek` in `labor-rules.json` with its `validFrom`; the site shows the coming change on the result in advance.
-- **New activity:** add it to a sector in `sectors.json` with `hours`, `roles`, `regimes` and optional `limits`, `callouts`, `sources`.
-- **New text or rule explanation:** add a callout or explainer to `content.json`. Text supports `**bold**`, `[label](source:id)` and `{{variable}}`.
-- **New source:** add it to `sources.json` and to a group.
+- **Nova etapa de regra:** adicione uma versão a `workweek` em `labor-rules.json` com o seu `validFrom`; o site mostra a mudança futura no resultado com antecedência.
+- **Nova atividade:** adicione-a a um setor em `sectors.json` com `hours`, `roles`, `regimes` e, opcionalmente, `limits`, `callouts`, `sources`.
+- **Novo texto ou explicação de regra:** adicione um aviso ou explicação em `content.json`. O texto aceita `**negrito**`, `[rótulo](source:id)` e `{{variável}}`.
+- **Nova fonte:** adicione-a em `sources.json` e a um grupo.
 
-`npm run db:validate` checks dates, day keys, times, roles, regimes, callouts, issue codes and source references, and lists (without failing) tables whose latest version ends in the next 60 days.
+`npm run db:validate` verifica datas, chaves de dia, horários, funções, regimes, avisos, códigos de alerta e referências a fontes, e lista (sem falhar) as tabelas cuja versão mais recente termina nos próximos 60 dias.
 
-## Legal basis and caveats
+## Base legal e ressalvas
 
-The rules come from EC 141/2026 and its regulation (decree, Labour Ministry ordinances, Supreme Court decision on the transition), the CLT (arts. 59-A, 66, 67, 71, 73), Lei 10.101/2000 (Sundays in commerce), NR-17 (call centres), Lei 5.889/1973 (rural work) and LC 150/2015 (domestic work). The regulation is still moving and sector-specific regimes are pending in Congress: check the official texts listed on the site before relying on a value, and the category's collective agreement, which may set different rules. Public holidays are not part of the schedule. The site is a planning aid, not legal advice.
+As regras vêm da EC 141/2026 e da sua regulamentação (decreto, portarias do Ministério do Trabalho, decisão do STF sobre a transição), da CLT (arts. 59-A, 66, 67, 71, 73), da Lei 10.101/2000 (domingos no comércio), da NR-17 (call centers), da Lei 5.889/1973 (trabalho rural) e da LC 150/2015 (trabalho doméstico). A regulamentação ainda está mudando e há regimes setoriais em tramitação no Congresso: consulte os textos oficiais listados no site antes de confiar em um valor, e a convenção coletiva da categoria, que pode definir regras diferentes. Feriados não fazem parte da escala. O site é uma ferramenta de planejamento, não uma orientação jurídica.
 
-## Deploy
+## Publicação
 
-Pull requests and branches other than `main` run lint, database validation, tests and build (`.github/workflows/ci.yml`). Every push to `main` builds and publishes to GitHub Pages (`.github/workflows/deploy.yml`); the build reads the Pages base URL so assets work under `/escala-5x2/`. Pages must use **GitHub Actions** as its source (Settings → Pages).
+Pull requests e branches diferentes de `main` rodam lint, validação do banco, testes e build (`.github/workflows/ci.yml`). Todo push em `main` gera o build e publica no GitHub Pages (`.github/workflows/deploy.yml`); o build lê a URL base do Pages para que os arquivos funcionem em `/escala-5x2/`. O Pages precisa usar **GitHub Actions** como fonte (Settings → Pages).
