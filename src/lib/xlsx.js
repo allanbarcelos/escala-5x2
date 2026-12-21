@@ -95,7 +95,7 @@ export async function readXlsx(arrayBuffer) {
     const rows = [];
     ws.eachRow({ includeEmpty: true }, (row, number) => {
       const values = [];
-      for (let c = 1; c <= Math.max(row.cellCount, 13); c += 1) values.push(plain(row.getCell(c).value));
+      for (let c = 1; c <= Math.max(row.cellCount, ws.columnCount); c += 1) values.push(plain(row.getCell(c).value));
       rows[number - 1] = values;
     });
     book[ws.name] = Array.from(rows, (r) => r ?? []);

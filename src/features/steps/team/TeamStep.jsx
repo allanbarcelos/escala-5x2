@@ -4,6 +4,7 @@ import { faUsers } from '../../../components/ui/icons.js';
 import { useFeedback } from '../../../hooks/useFeedback.js';
 import { useServices } from '../../../hooks/useServices.js';
 import { norm } from '../../../services/SpreadsheetService.js';
+import { nextFreeNames } from '../../wizard/validation.js';
 import EmployeeCard from './EmployeeCard.jsx';
 import QuickAdd from './QuickAdd.jsx';
 import SpreadsheetPanel from './SpreadsheetPanel.jsx';
@@ -24,15 +25,17 @@ export default function TeamStep({ data, set, setData, onReset }) {
     notify(`${employee.name || 'Funcionário'} removido.`, {
       action: {
         label: 'Desfazer',
-        run: () => set((d) => ({ employees: [...d.employees.slice(0, index), employee, ...d.employees.slice(index)] })),
+        // Puts back only this person; skipped if they are already back (double click).
+        run: () => set((d) => (d.employees.some((e) => e.id === employee.id) ? {} : { employees: [...d.employees.slice(0, index), employee, ...d.employees.slice(index)] })),
       },
     });
   };
   const addEmployees = (roleId, count) => {
     const role = data.roles.find((r) => r.id === roleId);
     set((d) => {
-      const taken = d.employees.filter((e) => e.roleId === roleId).length;
-      const added = Array.from({ length: count }, (_, i) => formDefaults.newEmployee(d, { roleId, name: `${role?.name ?? 'Funcionário'} ${taken + i + 1}` }));
+      // "Caixa 1", "Caixa 2"…: the first numbers not taken yet, so no two people share a name.
+      const names = nextFreeNames(role?.name.trim() || 'Funcionário', d.employees.map((e) => e.name), count);
+      const added = names.map((name) => formDefaults.newEmployee(d, { roleId, name }));
       return { employees: [...d.employees, ...added] };
     });
     notify(`${count} ${count === 1 ? 'pessoa adicionada' : 'pessoas adicionadas'} em ${role?.name ?? 'função'}.`);
@@ -64,6 +67,7 @@ export default function TeamStep({ data, set, setData, onReset }) {
               <Icon icon={faUsers} className="text-brand" />
               {role.name}
               <span className="badge bg-brand-soft text-brand">{members.length} {members.length === 1 ? 'pessoa' : 'pessoas'}</span>
+              {members.some((e) => e.absent) && <span className="badge bg-surface-2 text-muted">{members.filter((e) => e.absent).length} ausente{members.filter((e) => e.absent).length === 1 ? '' : 's'}</span>}
             </h3>
             {members.length === 0 && <p className="hint">Ninguém cadastrado nesta função.</p>}
             <ul className="m-0 grid list-none gap-2 p-0">

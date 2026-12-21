@@ -1,16 +1,25 @@
 name: Verificar
 
+# Pull requests are checked on pull_request; pushes only on main (deploy.yml also checks
+# main before publishing). Pushes to other branches without a PR are not checked, which
+# avoids running everything twice for each commit of a PR.
 on:
   pull_request:
   push:
-    branches-ignore: [main]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 

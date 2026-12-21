@@ -1,4 +1,9 @@
-import { levelIntervals, peakOf } from '../lib/demand.js';
+import { levelIntervals, peakOf, shortfallMinutes } from '../lib/demand.js';
+import { nightOf } from '../lib/time.js';
+
+const STEP = 15;
+// A break starts at least this long after arriving and ends this long before leaving.
+const BREAK_MARGIN = 60;
 
 // Turns (slots) of a day and the placement of the people present on it, for one role.
 //
@@ -7,9 +12,10 @@ import { levelIntervals, peakOf } from '../lib/demand.js';
 // of the people needed at a moment is a "layer" with one person in each turn it needs.
 //
 // Everybody has a home slot (their fixed turn). On the day, people may move to another slot
-// only to fill a hole and only if that keeps 11 hours from yesterday's and tomorrow's shifts.
-// Holes that remain are covered with overtime by the neighbours in the layer (up to the daily
-// cap, again keeping the 11 hours), and what is left is reported as uncovered.
+// only to fill a hole and only if that keeps the rest from yesterday's and tomorrow's shifts.
+// Holes that remain are covered with overtime by the neighbours in the layer (within the daily
+// cap, the 10-hour day, their weekly allowance and the rest), with the break recomputed for
+// the longer day, and what is left is reported as uncovered.
 export class ShiftPlacementService {
   constructor(limitsService) {
     this.limitsService = limitsService;
@@ -77,11 +83,14 @@ export class ShiftPlacementService {
 
   // window: { start, end, length } in minutes from this day's midnight; span: the role's full
   // shift for this window; demand: the day's segments (see lib/demand.js), or minStaff for the
-  // same number of people all day; workers: [{ id, rank, work, slot, previousEnd, nextStart }]
-  // where slot is the turn they work today, previousEnd the end of their last shift and
-  // nextStart the start of their next one, both relative to this day's midnight.
+  // same number of people all day; workers: [{ id, rank, work, slot, previousEnd,
+  // previousRequired, nextStart, nextRequired, overtimeBudget, noNight }] where slot is the turn
+  // they work today, previousEnd the end of their last shift and nextStart the start of their
+  // next one (relative to this day's midnight), with the rest each gap must keep (11 hours, plus
+  // 24 hours for each rest day in between: Súmula 110 TST); overtimeBudget the overtime left in
+  // their week; noNight forbids night work (minors).
   placeDay({ window, minStaff = 0, demand, workers, limits, span }) {
-    const result = { shifts: [], required: 0, present: workers.length, gapMinutes: 0, overtimeMinutes: 0, uncoveredMinutes: 0 };
+    const result = { shifts: [], required: 0, present: workers.length, gapMinutes: 0, overtimeMinutes: 0, uncoveredMinutes: 0, breakGapMinutes: 0 };
     if (!window || window.length <= 0) return result;
     const needs = demand ?? (minStaff > 0 ? [{ start: window.start, end: window.end, staff: minStaff }] : []);
 
@@ -89,17 +98,24 @@ export class ShiftPlacementService {
     result.required = need.reduce((sum, n) => sum + n, 0);
     const people = workers.map((w) => {
       const work = this.limitsService.workThatFits(limits, w.work, window.length);
-      return { ...w, work, span: this.limitsService.spanFor(limits, work), slot: Math.min(w.slot ?? 0, slots - 1) };
+      return {
+        ...w,
+        work,
+        span: this.limitsService.spanFor(limits, work),
+        slot: Math.min(w.slot ?? 0, slots - 1),
+        overtimeBudget: w.overtimeBudget ?? Infinity,
+      };
     });
     const timesFor = (p, slot) => {
       const start = this.slotStart(window, slots, slot, span, p.span);
       return { start, end: start + p.span };
     };
-    const legalAt = (p, start, end) => (p.previousEnd == null || start - p.previousEnd >= limits.interShiftMinutes)
-      && (p.nextStart == null || p.nextStart - end >= limits.interShiftMinutes);
+    const legalAt = (p, start, end) => (p.previousEnd == null || start - p.previousEnd >= (p.previousRequired ?? limits.interShiftMinutes))
+      && (p.nextStart == null || p.nextStart - end >= (p.nextRequired ?? limits.interShiftMinutes))
+      && (!p.noNight || nightOf(start, end, limits.night).clock === 0);
 
     // Group by turn, then lend people from crowded turns to turns short of people.
-    const bySlot = Array.from({ length: slots }, (_, s) => people.filter((p) => p.slot === s).sort((a, b) => a.rank - b.rank));
+    const bySlot = Array.from({ length: slots }, (_, s) => people.filter((p) => p.slot === s));
     for (let s = 0; s < slots; s += 1) {
       while (bySlot[s].length < need[s]) {
         const legal = (p) => {
@@ -113,21 +129,24 @@ export class ShiftPlacementService {
       }
     }
 
-    // Shifts: in each turn, the first people hold the layers that need the turn (lowest layer
-    // first); the rest reinforce it.
+    // Shifts: in each turn, the people with the longest day hold the layers that need the turn
+    // (lowest layer first), so a part-time contract does not leave a hole that a full-time
+    // colleague on the same turn could have covered; the rest reinforce it.
     const layerShifts = layers.map(() => []);
     bySlot.forEach((group, s) => {
       const layersHere = layers.map((layer, i) => (layer.slots.includes(s) ? i : -1)).filter((i) => i >= 0);
-      group.forEach((p, k) => {
+      [...group].sort((a, b) => b.work - a.work || a.rank - b.rank).forEach((p, k) => {
         const { start, end } = timesFor(p, s);
         const layer = layersHere[k] ?? -1;
-        const shift = { employeeId: p.id, person: p, start, end, work: p.work, breakMinutes: this.breakOf(limits, p.work), overtime: 0, layer, slot: s, extra: layer < 0 };
+        const shift = { employeeId: p.id, person: p, start, end, work: p.work, breakMinutes: this.limitsService.breakFor(limits, p.work), overtime: 0, layer, slot: s, extra: layer < 0 };
         result.shifts.push(shift);
         if (layer >= 0) layerShifts[layer].push(shift);
       });
     });
 
     layers.forEach((layer, i) => this.coverLayer({ shifts: layerShifts[i], intervals: layer.intervals, limits, legalAt, result }));
+    this.placeBreaks(result.shifts, limits);
+    result.breakGapMinutes = Math.max(0, shortfallMinutes(needs, this.presence(result.shifts)) - result.uncoveredMinutes);
     result.shifts = result.shifts.map(({ person: _person, ...shift }) => shift);
     return result;
   }
@@ -137,7 +156,7 @@ export class ShiftPlacementService {
     const order = bySlot.map((_, s) => s).filter((s) => s !== slot).sort((a, b) => Math.abs(a - slot) - Math.abs(b - slot));
     for (const from of order) {
       if (bySlot[from].length <= need[from]) continue;
-      const person = [...bySlot[from]].reverse().find(legal);
+      const person = [...bySlot[from]].sort((a, b) => b.rank - a.rank).find(legal);
       if (person) return { from, person };
     }
     return null;
@@ -165,34 +184,73 @@ export class ShiftPlacementService {
       let left = length;
       // The shift that ends where the hole starts stays longer...
       const before = shifts.find((s) => s.end === hole.start);
-      if (before) {
-        const extra = this.extension(Math.min(left, limits.overtimeCap - before.overtime), (x) => legalAt(before.person, before.start, before.end + x));
-        before.end += extra;
-        before.overtime += extra;
-        left -= extra;
-      }
+      if (before) left -= this.extend(before, left, 'end', limits, legalAt);
       // ...and the one that starts where it ends comes earlier.
       const after = shifts.find((s) => s.start === hole.end);
-      if (after && left > 0) {
-        const extra = this.extension(Math.min(left, limits.overtimeCap - after.overtime), (x) => legalAt(after.person, after.start - x, after.end));
-        after.start -= extra;
-        after.overtime += extra;
-        left -= extra;
-      }
-      result.overtimeMinutes += length - left;
+      if (after && left > 0) left -= this.extend(after, left, 'start', limits, legalAt);
       result.uncoveredMinutes += left;
     }
+    result.overtimeMinutes = result.shifts.reduce((sum, s) => sum + s.overtime, 0);
   }
 
-  // Longest extension up to `wanted` minutes that keeps the 11 hours (tried in 15-minute steps).
-  extension(wanted, isLegal) {
-    for (let extra = Math.max(0, wanted); extra > 0; extra = extra > 15 ? extra - 15 : 0) {
-      if (isLegal(extra)) return extra;
+  // Stretches a shift by up to `wanted` clock minutes at its end or start and returns how many
+  // it covered. The longer day may need a longer break (art. 71), which also takes clock time,
+  // so the overtime is the stretch minus the extra break. Limits: the daily overtime cap with
+  // the reduced night hour counted, the 10-hour day, the person's weekly allowance and the rest
+  // before and after (tried in 15-minute steps).
+  extend(shift, wanted, side, limits, legalAt) {
+    const p = shift.person;
+    const allowance = Math.min(limits.overtimeCap, p.overtimeBudget + shift.overtime);
+    for (let stretch = wanted; stretch > 0; stretch = stretch > STEP ? stretch - STEP : 0) {
+      const clock = shift.end - shift.start + stretch;
+      const plan = this.overtimeFor(limits, shift.work, clock);
+      if (!plan || plan.overtime <= shift.overtime) continue;
+      const start = side === 'start' ? shift.start - stretch : shift.start;
+      const end = side === 'end' ? shift.end + stretch : shift.end;
+      const legalOvertime = plan.overtime + nightOf(start, end, limits.night).bonus;
+      if (legalOvertime > allowance) continue;
+      if (shift.work + plan.overtime > limits.dailyTotalCap) continue;
+      if (!legalAt(p, start, end)) continue;
+      p.overtimeBudget -= plan.overtime - shift.overtime;
+      Object.assign(shift, { start, end, overtime: plan.overtime, breakMinutes: plan.breakMinutes });
+      return stretch;
     }
     return 0;
   }
 
-  breakOf(limits, work) {
-    return limits.breakInsideShift ? 0 : this.limitsService.breakFor(limits, work);
+  // Overtime and break of a shift of `work` regular minutes stretched to `clock` minutes, or
+  // null when no split fits exactly (the break would make it longer).
+  overtimeFor(limits, work, clock) {
+    for (let overtime = Math.max(0, clock - work); overtime >= 0; overtime -= 1) {
+      const span = this.limitsService.spanFor(limits, work + overtime);
+      if (span === clock) return { overtime, breakMinutes: this.limitsService.breakFor(limits, work + overtime) };
+      if (span < clock) return null;
+    }
+    return null;
+  }
+
+  // Staggers the breaks of the people on the same turn around the middle of their shifts, so
+  // the post is not left empty while everybody eats at once.
+  placeBreaks(shifts, limits) {
+    const bySlot = new Map();
+    for (const s of shifts) bySlot.set(s.slot, [...(bySlot.get(s.slot) ?? []), s]);
+    for (const group of bySlot.values()) {
+      group.sort((a, b) => a.start - b.start || a.employeeId.localeCompare(b.employeeId)).forEach((s, k) => {
+        const pause = limits.breakInsideShift ? s.breakMinutes : s.breakMinutes;
+        if (!pause) return;
+        const offset = k === 0 ? 0 : (k % 2 ? 1 : -1) * Math.ceil(k / 2) * pause;
+        const middle = s.start + Math.floor((s.end - s.start - pause) / 2);
+        const low = s.start + Math.min(BREAK_MARGIN, Math.floor((s.end - s.start - pause) / 2));
+        const high = s.end - pause - Math.min(BREAK_MARGIN, Math.floor((s.end - s.start - pause) / 2));
+        s.breakStart = Math.max(low, Math.min(high, middle + offset));
+      });
+    }
+  }
+
+  // Presence of each shift without its break: [{ start, end }].
+  presence(shifts) {
+    return shifts.flatMap((s) => (s.breakStart == null || !s.breakMinutes
+      ? [{ start: s.start, end: s.end }]
+      : [{ start: s.start, end: s.breakStart }, { start: s.breakStart + s.breakMinutes, end: s.end }]));
   }
 }

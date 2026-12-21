@@ -82,11 +82,16 @@ describe('doormen on a 24-hour post', () => {
     expect(result.staffing[0]).toMatchObject({ requiredHires: 1, minimumTeam: 4 });
   });
 
-  it('5x2 covers the post with 5 people by switching turns when needed', () => {
+  it('5x2 covers the post with 6 people; with 5 the weekly rest of 35 h leaves a little uncovered', () => {
+    // The night turn ends at 07:00: after a rest day the next shift may start only 35 h later,
+    // so the night worker cannot go back to the morning turn, and 5 people are not enough.
     const services = servicesOn();
-    const result = services.calculator.calculate(formFor(services, 'seguranca', 'portaria', [5], { regime: '5x2' }));
-    expect(errorsOf(result)).toEqual([]);
-    expect(result.summary.coverage).toBe(1);
-    expect(result.staffing[0].minimumTeam).toBe(5);
+    const six = services.calculator.calculate(formFor(services, 'seguranca', 'portaria', [6], { regime: '5x2' }));
+    expect(errorsOf(six)).toEqual([]);
+    expect(six.summary.coverage).toBe(1);
+    expect(six.staffing[0].minimumTeam).toBe(6);
+    const five = services.calculator.calculate(formFor(services, 'seguranca', 'portaria', [5], { regime: '5x2' }));
+    expect(errorsOf(five)).toEqual([]);
+    expect(five.summary.coverage).toBeGreaterThan(0.97);
   });
 });

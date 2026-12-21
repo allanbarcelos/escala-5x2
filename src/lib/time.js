@@ -46,3 +46,20 @@ export function nightMinutes(start, end, nightStart, nightEnd) {
   }
   return periods.reduce((sum, [s, e]) => sum + Math.max(0, Math.min(end, e) - Math.max(start, s)), 0);
 }
+
+// Night work of a shift under `night` ({ startMinute, endMinute, reducedHourMinutes,
+// extendAfterNight }): `clock` minutes at night and the `legal` minutes they count as. A shift
+// that covers the whole night period keeps earning the night premium after it ends (Súmula
+// 60, II, and OJ 388 TST). With the reduced hour (52m30s), 7 clock hours count as 8.
+export function nightOf(start, end, night) {
+  let clock = nightMinutes(start, end, night.startMinute, night.endMinute);
+  if (night.extendAfterNight) {
+    for (let day = -1; day <= 1; day += 1) {
+      const s = day * 1440 + night.startMinute;
+      const e = night.endMinute > night.startMinute ? day * 1440 + night.endMinute : (day + 1) * 1440 + night.endMinute;
+      if (start <= s && end > e) clock += end - e;
+    }
+  }
+  const legal = night.reducedHourMinutes ? (clock * 60) / night.reducedHourMinutes : clock;
+  return { clock, legal: Math.round(legal), bonus: Math.round(legal - clock) };
+}

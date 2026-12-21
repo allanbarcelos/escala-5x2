@@ -6,8 +6,8 @@ import { formatMoney, formatNumber, formatPercent } from '../../lib/format.js';
 
 export default function LiveSummary({ data, result, onReset }) {
   const { confirm } = useFeedback();
-  const { summary, staffing } = result;
-  const hires = staffing.reduce((s, r) => s + r.hires, 0);
+  const { summary } = result;
+  const uncovered = Math.round(summary.monthlyUncoveredMinutes / 60);
   const overtime = Math.round(summary.monthlyOvertimeMinutes / 60);
   const animated = useAnimatedNumber(result.ready ? overtime : 0);
   const row = 'flex items-center justify-between gap-3 border-b border-dashed border-line py-2 text-sm last:border-0';
@@ -36,7 +36,7 @@ export default function LiveSummary({ data, result, onReset }) {
             <li className={row}><span>Funcionários</span><strong className="tabular">{data.employees.length}</strong></li>
             <li className={row}><span>Cobertura do horário</span><strong className="tabular">{formatPercent(summary.coverage)}</strong></li>
             {summary.monthlyOvertimeCost > 0 && <li className={row}><span>Custo da hora extra</span><strong className="tabular">{formatMoney(summary.monthlyOvertimeCost)}/mês</strong></li>}
-            <li className={row}><span>Contratações sugeridas</span><strong className="tabular">{hires}</strong></li>
+            <li className={row}><span>Horário descoberto</span><strong className="tabular">{formatNumber(uncovered)} h/mês</strong></li>
           </ul>
         </>
       ) : (

@@ -9,7 +9,9 @@ export function servicesOn(date = TODAY) {
 
 // The activity's form with `counts[roleIndex]` employees in each role.
 export function formFor(services, sectorId, activityId, counts, patch = {}) {
-  const base = services.formDefaults.applyActivity(services.formDefaults.defaults(), sectorId, activityId);
+  const picked = services.formDefaults.applyActivity(services.formDefaults.defaults(), sectorId, activityId);
+  // Role ids are random in the app; fixed ones keep tests repeatable.
+  const base = { ...picked, roles: picked.roles.map((r, i) => ({ ...r, id: `role-${i + 1}` })) };
   const data = { ...base, ...patch };
   const employees = data.roles.flatMap((role, r) => Array.from({ length: counts[r] ?? 0 }, (_, i) => services.formDefaults.newEmployee(data, {
     id: `${role.id}-e${i}`,

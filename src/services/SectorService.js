@@ -35,6 +35,8 @@ export class SectorService {
       callouts: [...new Set([...(sector.callouts ?? []), ...(activity.callouts ?? [])])],
       sources: [...(sector.sources ?? []), ...(activity.sources ?? [])],
       limits: activity.limits ?? null,
+      // Night hours of the activity when they differ from the CLT's (farm work).
+      nightWork: activity.nightWork ?? null,
     };
   }
 }

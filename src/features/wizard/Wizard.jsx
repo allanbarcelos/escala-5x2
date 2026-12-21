@@ -26,8 +26,10 @@ export default function Wizard() {
 
   const set = (patch) => setData((d) => ({ ...d, ...(typeof patch === 'function' ? patch(d) : patch) }));
   // The schedule is rebuilt as the form changes; deferring keeps typing smooth on big teams.
+  // The staffing advice rebuilds each role many times: it runs only on the result step.
   const deferred = useDeferredValue(data);
-  const result = useMemo(() => calculator.calculate(deferred), [calculator, deferred]);
+  const withAdvice = Boolean(steps[step]?.isResult);
+  const result = useMemo(() => calculator.calculate(deferred, { withAdvice }), [calculator, deferred, withAdvice]);
 
   useEffect(() => {
     if (firstRender.current) {
@@ -58,6 +60,8 @@ export default function Wizard() {
   };
 
   const current = steps[Math.min(step, steps.length - 1)];
+  // The message follows the form: it changes or goes away as the user fixes what blocked them.
+  const blockedMessage = blocked?.step === step ? current.canLeave?.(data) ?? null : null;
   const { Component } = current;
 
   return (
@@ -73,10 +77,10 @@ export default function Wizard() {
           <div key={current.id} className="grid gap-6 motion-safe:animate-fade-in">
             <Component data={data} set={set} setData={setData} result={result} onReset={reset} />
           </div>
-          {blocked?.step === step && (
+          {blockedMessage && (
             <p className="m-0 flex items-center gap-2 rounded-xl bg-danger-soft p-3 font-semibold text-danger" role="alert">
               <Icon icon={faCircleExclamation} />
-              {blocked.message}
+              {blockedMessage}
             </p>
           )}
           <StepNav

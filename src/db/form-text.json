@@ -8,7 +8,7 @@
     "operation": {
       "title": "Funcionamento",
       "heading": "Quando a empresa funciona e quantas pessoas precisa?",
-      "intro": "Marque os dias e horários de funcionamento e, para cada função, quantas pessoas precisam estar presentes ao mesmo tempo."
+      "intro": "Marque os dias e horários de funcionamento, diga quantas pessoas de cada função precisam estar presentes ao mesmo tempo e como ficam os feriados."
     },
     "team": {
       "title": "Funcionários",
@@ -62,6 +62,7 @@
       "roles": "Funções",
       "bands": "Faixas",
       "hours": "Funcionamento",
+      "holidays": "Feriados",
       "company": "Empresa",
       "schedule": "Escala",
       "coverage": "Cobertura",
@@ -74,6 +75,9 @@
       "salary": "Salário mensal (R$)",
       "shift": "Turno preferido",
       "fixedRest": "Folga fixa",
+      "sex": "Sexo",
+      "minor": "Menor de 18",
+      "absent": "Ausente",
       "unavailable": "Não pode trabalhar"
     },
     "roleColumns": {
@@ -97,7 +101,10 @@
       "value": "Valor",
       "sector": "Ramo",
       "activity": "Atividade",
-      "regime": "Escala"
+      "regime": "Escala",
+      "agreement": "Acordo ou convenção coletiva",
+      "holidays": "Nos feriados",
+      "startDate": "Início da escala (segunda-feira)"
     },
     "yes": "Sim",
     "no": "Não",
@@ -111,12 +118,27 @@
       "Modelo de cadastro do Escala 5x2",
       "1. Na aba Funções, liste as funções e quantas pessoas de cada uma precisam estar presentes ao mesmo tempo.",
       "1a. Opcional: na aba Faixas, informe partes do dia em que a função precisa de outro número de pessoas (ex.: Garçom, 11:30, 14:30, 3). Uma faixa que termina antes de começar passa da meia-noite (19:00 às 07:00).",
-      "2. Na aba Funcionários, preencha uma linha por pessoa. Nome e Função são obrigatórios; o resto é opcional.",
-      "3. Função, Turno preferido, Folga fixa e os dias em que não pode trabalhar têm listas: escolha um valor da lista.",
-      "4. Jornada semanal em horas (ex.: 42 ou 36,5). Em branco, vale o limite legal. Salário serve para estimar o custo da hora extra; em branco, usamos o salário mínimo.",
-      "5. Na aba Funcionamento, marque Sim nos dias abertos e informe os horários como 08:00. Para 24 horas, repita o horário (07:00 e 07:00).",
-      "6. Salve o arquivo e use Importar planilha no site. A planilha é lida no seu navegador: nenhum dado é enviado a servidor.",
-      "Não mude os nomes das abas nem a ordem das colunas."
-    ]
+      "2. Na aba Funcionários, preencha uma linha por pessoa (até 500). Nome e Função são obrigatórios; o resto é opcional.",
+      "3. Função, Turno preferido, Folga fixa, Sexo, Menor de 18, Ausente e os dias em que não pode trabalhar têm listas: escolha um valor da lista.",
+      "4. Jornada semanal em horas (ex.: 42 ou 36,5). Em branco, vale o limite legal. Salário serve para estimar o custo da hora extra; em branco, usamos o salário mínimo. Números podem ser digitados como 2.500 ou 1.621,50.",
+      "5. Sexo: as mulheres têm um domingo de folga a cada 15 dias (CLT, art. 386). Menor de 18: sem trabalho noturno nem hora extra. Ausente: de férias ou afastado, fica fora da escala.",
+      "6. Na aba Funcionamento, marque Sim nos dias abertos e informe os horários como 08:00. Para 24 horas, repita o horário (07:00 e 07:00).",
+      "7. Na aba Feriados, liste os feriados estaduais e municipais (data como 25/01/2027 e nome). Os nacionais já entram sozinhos. Na aba Empresa, diga se a empresa abre nos feriados e se tem acordo ou convenção coletiva sobre a jornada.",
+      "8. Salve o arquivo e use Importar planilha no site. A planilha é lida no seu navegador: nenhum dado é enviado a servidor.",
+      "Não mude os nomes das abas nem os títulos das colunas. A ordem das colunas pode mudar; colunas com outros títulos são ignoradas."
+    ],
+    "holidayColumns": {
+      "date": "Data (dd/mm/aaaa)",
+      "name": "Nome do feriado"
+    },
+    "holidayModes": {
+      "open": "Abre normalmente",
+      "closed": "Fecha"
+    },
+    "sexLabels": {
+      "": "Não informar",
+      "F": "Feminino",
+      "M": "Masculino"
+    }
   }
 }

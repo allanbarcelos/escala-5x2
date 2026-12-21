@@ -10,6 +10,7 @@ import { writeXlsx } from '../../../lib/xlsx.js';
 import { addDays } from '../../../services/ScheduleCalculator.js';
 import IssuesList from './IssuesList.jsx';
 import PeopleTable from './PeopleTable.jsx';
+import ScheduleTools from '../../scenarios/ScheduleTools.jsx';
 import ScheduleGrid from './ScheduleGrid.jsx';
 import ScheduleHero from './ScheduleHero.jsx';
 import StaffingAdvice from './StaffingAdvice.jsx';
@@ -61,13 +62,16 @@ export default function ScheduleStep({ result, data, set }) {
         <p className="hint">
           {limits.regime.kind === 'alternating'
             ? `12x36: plantões de ${formatDuration(limits.shiftMinutes)} em dias alternados, média de até ${limits.weeklyMinutes / 60} h por semana; intervalo observado ou indenizado.`
-            : `${limits.regime.short}: até ${formatDuration(limits.dailyMinutes)} de trabalho por dia e ${limits.weeklyMinutes / 60} h por semana, ${limits.restDays} repousos semanais. Os horários incluem o intervalo de refeição; escalone os intervalos para não deixar o posto vazio.`}
-          {' '}Feriados não estão na escala.
+            : `${limits.regime.short}: até ${formatDuration(limits.dailyMinutes)} de trabalho por dia e ${limits.weeklyMinutes / 60} h por semana, ${limits.restDays} repousos semanais. Os horários incluem o intervalo de refeição, escalonado entre quem está no mesmo turno.`}
+          {' '}{result.holidayMode === 'open'
+            ? 'Nos feriados a escala segue igual; o feriado trabalhado entra no custo em dobro (veja o calendário do mês).'
+            : 'Nos feriados a empresa fecha: quem estava escalado folga, sem desconto.'}
         </p>
-        <ScheduleGrid result={result} />
+        <ScheduleGrid result={result} data={data} set={set} />
       </section>
 
       <PeopleTable result={result} />
+      <ScheduleTools result={result} data={data} set={set} />
 
       {upcoming && (
         <div className="grid gap-2">

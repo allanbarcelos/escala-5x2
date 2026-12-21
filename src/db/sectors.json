@@ -155,7 +155,19 @@
           "roles": [
             {
               "name": "Garçom/Garçonete",
-              "minStaff": 2
+              "minStaff": 1,
+              "bands": [
+                {
+                  "from": "11:30",
+                  "to": "14:30",
+                  "staff": 3
+                },
+                {
+                  "from": "19:00",
+                  "to": "22:00",
+                  "staff": 2
+                }
+              ]
             },
             {
               "name": "Cozinheiro(a)",
@@ -191,7 +203,19 @@
           "roles": [
             {
               "name": "Atendente",
-              "minStaff": 1
+              "minStaff": 1,
+              "bands": [
+                {
+                  "from": "06:00",
+                  "to": "09:00",
+                  "staff": 2
+                },
+                {
+                  "from": "17:00",
+                  "to": "19:00",
+                  "staff": 2
+                }
+              ]
             },
             {
               "name": "Padeiro(a)",
@@ -215,7 +239,14 @@
             },
             {
               "name": "Garçom/Garçonete",
-              "minStaff": 2
+              "minStaff": 1,
+              "bands": [
+                {
+                  "from": "20:00",
+                  "to": "00:00",
+                  "staff": 2
+                }
+              ]
             }
           ],
           "callouts": [
@@ -355,7 +386,7 @@
           "hours": {
             "mon-fri": [
               "07:00",
-              "16:24"
+              "16:00"
             ]
           },
           "roles": [
@@ -411,7 +442,7 @@
           "hours": {
             "mon-fri": [
               "07:00",
-              "17:00"
+              "16:00"
             ]
           },
           "roles": [
@@ -442,7 +473,7 @@
           "hours": {
             "mon-fri": [
               "08:00",
-              "18:00"
+              "17:00"
             ]
           },
           "roles": [
@@ -655,7 +686,14 @@
             },
             {
               "name": "Camareiro(a)",
-              "minStaff": 2
+              "minStaff": 0,
+              "bands": [
+                {
+                  "from": "08:00",
+                  "to": "16:00",
+                  "staff": 2
+                }
+              ]
             }
           ],
           "regimes": [
@@ -760,7 +798,7 @@
           "hours": {
             "mon-fri": [
               "06:00",
-              "16:00"
+              "15:00"
             ]
           },
           "roles": [
@@ -768,7 +806,14 @@
               "name": "Trabalhador(a) rural",
               "minStaff": 4
             }
-          ]
+          ],
+          "nightWork": {
+            "startMinute": 1260,
+            "endMinute": 300,
+            "premium": 0.25,
+            "reducedHourMinutes": null,
+            "source": "ruralLaw"
+          }
         },
         {
           "id": "pecuaria-leite",
@@ -784,7 +829,14 @@
               "name": "Ordenhador(a)",
               "minStaff": 1
             }
-          ]
+          ],
+          "nightWork": {
+            "startMinute": 1200,
+            "endMinute": 240,
+            "premium": 0.25,
+            "reducedHourMinutes": null,
+            "source": "ruralLaw"
+          }
         }
       ]
     },
@@ -806,7 +858,7 @@
           "hours": {
             "mon-fri": [
               "08:00",
-              "17:24"
+              "17:00"
             ]
           },
           "roles": [

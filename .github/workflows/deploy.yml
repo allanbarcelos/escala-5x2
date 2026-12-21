@@ -8,8 +8,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -18,6 +16,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,7 +34,7 @@ jobs:
       - uses: actions/configure-pages@v5
         id: pages
 
-      # prebuild validates the database and runs the tests before building.
+      # prebuild validates the database and runs the tests: a failure stops the deploy.
       - run: npm run build
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
@@ -47,6 +46,11 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Only this job can publish to Pages.
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -3,11 +3,12 @@ import { faCopy } from '../../../components/ui/icons.js';
 import { useFormText } from '../../../hooks/useFormText.js';
 import { formatDuration, isValidTime, windowOf } from '../../../lib/time.js';
 
-export default function DaysTable({ days, onChange }) {
+export default function DaysTable({ days, errors = {}, onChange }) {
   const t = useFormText();
   const update = (i, patch) => onChange(days.map((d, k) => (k === i ? { ...d, ...patch } : d)));
   const firstOpen = days.find((d) => d.open);
   const copyToAll = () => onChange(days.map((d) => (d.open ? { ...d, from: firstOpen.from, to: firstOpen.to } : d)));
+  const canCopy = firstOpen && isValidTime(firstOpen.from) && isValidTime(firstOpen.to);
 
   return (
     <fieldset className="panel">
@@ -16,6 +17,7 @@ export default function DaysTable({ days, onChange }) {
       <ul className="m-0 grid list-none gap-2 p-0">
         {days.map((d, i) => {
           const valid = isValidTime(d.from) && isValidTime(d.to);
+          const error = d.open ? errors[i] : null;
           const length = valid && d.open ? windowOf({ open: d.from, close: d.to }).length : 0;
           const name = t.dayLong(i);
           return (
@@ -30,17 +32,18 @@ export default function DaysTable({ days, onChange }) {
               {d.open && (
                 <div className="col-span-2 flex items-center gap-2 sm:col-span-3 sm:grid sm:grid-cols-subgrid">
                   <label className="sr-only" htmlFor={`open-${i}`}>{name}: abre às</label>
-                  <input id={`open-${i}`} type="time" className="input min-h-10 py-1" value={d.from} onChange={(e) => update(i, { from: e.target.value })} />
+                  <input id={`open-${i}`} type="time" className="input min-h-10 py-1" value={d.from} aria-invalid={error ? 'true' : undefined} aria-describedby={error ? `day-error-${i}` : undefined} onChange={(e) => update(i, { from: e.target.value })} />
                   <span aria-hidden="true" className="text-muted">às</span>
                   <label className="sr-only" htmlFor={`close-${i}`}>{name}: fecha às</label>
-                  <input id={`close-${i}`} type="time" className="input min-h-10 py-1" value={d.to} onChange={(e) => update(i, { to: e.target.value })} />
+                  <input id={`close-${i}`} type="time" className="input min-h-10 py-1" value={d.to} aria-invalid={error ? 'true' : undefined} aria-describedby={error ? `day-error-${i}` : undefined} onChange={(e) => update(i, { to: e.target.value })} />
                 </div>
               )}
+              {error && <p id={`day-error-${i}`} className="col-span-2 m-0 text-sm font-semibold text-danger sm:order-last sm:col-span-5">{error}</p>}
             </li>
           );
         })}
       </ul>
-      {firstOpen && (
+      {canCopy && (
         <button type="button" className="btn btn-ghost btn-sm w-fit" onClick={copyToAll}>
           <Icon icon={faCopy} />
           Usar o horário de {t.dayLong(days.indexOf(firstOpen)).toLowerCase()} em todos os dias abertos

@@ -30,10 +30,11 @@ describe('placing a day', () => {
     expect(day.shifts[0].end).toBe(18 * 60);
   });
 
-  it('never extends a shift beyond 2 hours', () => {
+  it('never extends a shift beyond 2 hours nor the day beyond 10 hours', () => {
     const day = placement.placeDay({ window, minStaff: 1, span, limits, workers: [worker('p0', 0)] });
-    expect(day.shifts[0].overtime).toBe(120);
-    expect(day.uncoveredMinutes).toBe(window.length - span - 120);
+    const overtime = Math.min(limits.overtimeCap, limits.dailyTotalCap - day.shifts[0].work);
+    expect(day.shifts[0].overtime).toBe(overtime);
+    expect(day.uncoveredMinutes).toBe(window.length - span - overtime);
   });
 
   it('does not lend someone to a turn that breaks the 11 hours', () => {

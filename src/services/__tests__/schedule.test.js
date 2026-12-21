@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { errorsOf, formFor, servicesOn } from './helpers.js';
 
+// The office open 08:00–18:00: one person (8h24 + 1 h break) leaves 36 minutes a day. No
+// employer charges, so the figures stay easy to follow.
+const OFFICE_10H = {
+  days: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ open: d < 5, from: '08:00', to: '18:00' })),
+  chargesRate: 0,
+};
+
 describe('schedules for the activities in the database', () => {
   it('never breaks the law, whatever the team size, and the suggested team covers every hour', () => {
     for (const date of ['2026-12-10', '2026-12-17', '2027-12-20']) {
@@ -66,7 +73,7 @@ describe('schedules for the activities in the database', () => {
 
   it('estimates overtime cost from salary, divisor and the 50% premium', () => {
     const services = servicesOn();
-    const result = services.calculator.calculate(formFor(services, 'servicos', 'escritorio', [1]));
+    const result = services.calculator.calculate(formFor(services, 'servicos', 'escritorio', [1], OFFICE_10H));
     // 08:00–18:00 with 8h24 + 1 h break: 36 minutes a day, 5 days a week.
     const person = result.summary.people[0];
     expect(person.monthlyOvertimeMinutes).toBeCloseTo(36 * 5 * (365.25 / 12 / 7), 5);
@@ -75,7 +82,7 @@ describe('schedules for the activities in the database', () => {
 
   it('prices overtime at the minimum wage when no salary is given', () => {
     const services = servicesOn();
-    const data = formFor(services, 'servicos', 'escritorio', [1]);
+    const data = formFor(services, 'servicos', 'escritorio', [1], OFFICE_10H);
     data.employees = data.employees.map((e) => ({ ...e, salary: 0 }));
     const result = services.calculator.calculate(data);
     const person = result.summary.people[0];
@@ -88,26 +95,28 @@ describe('schedules for the activities in the database', () => {
 
   it('one office worker: a little overtime is cheaper than a second salary', () => {
     const services = servicesOn();
-    const advice = services.calculator.calculate(formFor(services, 'servicos', 'escritorio', [1])).staffing[0];
+    const advice = services.calculator.calculate(formFor(services, 'servicos', 'escritorio', [1], OFFICE_10H)).staffing[0];
     expect(advice.requiredHires).toBe(0);
     expect(advice.hires).toBe(1);
     expect(advice.decision).toBe('overtime');
     expect(advice.best.hires).toBe(0);
     const [keep, hire] = advice.options;
+    // A hire costs the salary plus the employer charges (no charges here).
     expect(hire.total).toBeCloseTo(2500, 5);
-    // Overtime plus the default 20% indirect cost.
-    expect(keep.total).toBeCloseTo(keep.overtimeCost * 1.2, 5);
+    // Overtime with its reflex on the paid rest, plus the default 20% indirect cost.
+    expect(keep.total).toBeCloseTo(keep.payCost + keep.overtimeCost * 0.2, 5);
+    expect(keep.payCost).toBeGreaterThan(keep.overtimeCost);
     expect(keep.total).toBeLessThan(hire.total);
   });
 
   it('the indirect cost of overtime can tip the decision towards hiring', () => {
     const services = servicesOn();
-    const data = formFor(services, 'servicos', 'escritorio', [1], { overtimeIndirectRate: 0 });
+    const data = formFor(services, 'servicos', 'escritorio', [1], { ...OFFICE_10H, overtimeIndirectRate: 0 });
     const plain = services.calculator.calculate(data).staffing[0];
     expect(plain.best.indirectCost).toBe(0);
     const keep = plain.options[0];
     // Overtime plus an indirect cost large enough to pass one salary.
-    const rate = 2500 / keep.overtimeCost;
+    const rate = (2500 - keep.payCost) / keep.overtimeCost + 0.01;
     const heavy = services.calculator.calculate({ ...data, overtimeIndirectRate: rate }).staffing[0];
     expect(heavy.decision).toBe('hire');
   });

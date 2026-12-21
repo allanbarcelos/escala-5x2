@@ -7,19 +7,38 @@ import { addDays } from '../../../services/ScheduleCalculator.js';
 
 const CELL = 'border border-line px-1.5 py-1.5 text-center align-middle text-[0.8rem] leading-tight';
 
-function Cell({ cell }) {
+function Cell({ cell, onToggle }) {
   if (!cell || cell.type === 'closed') return <td className={`${CELL} hatched text-muted`}>Fechado</td>;
-  if (cell.type === 'rest') return <td className={`${CELL} bg-surface-2 font-semibold text-muted`}>Folga</td>;
-  const overtime = cell.overtime > 0;
+  if (cell.type === 'absent') return <td className={`${CELL} bg-surface-2 italic text-muted`}>Ausente</td>;
+  const manual = cell.manual ? ' outline-2 outline-dashed outline-brand -outline-offset-2' : '';
+  const content = cell.type === 'rest'
+    ? <span className="font-semibold text-muted">Folga</span>
+    : (
+      <>
+        <span className="tabular block whitespace-nowrap font-semibold">{formatClock(cell.start)}–{formatClock(cell.end)}</span>
+        {cell.overtime > 0 && <span className="mt-0.5 block text-[0.72rem] font-bold text-warn">+{formatDuration(cell.overtime)} hora extra</span>}
+        {cell.breakMinutes > 0 && cell.breakStart != null && (
+          <span className="mt-0.5 block text-[0.72rem] text-muted">intervalo {formatClock(cell.breakStart)}–{formatClock(cell.breakStart + cell.breakMinutes)}</span>
+        )}
+        {cell.night > 0 && (
+          <span className="mt-0.5 flex items-center justify-center gap-1 text-[0.72rem] text-muted">
+            <Icon icon={faMoon} /> {formatDuration(cell.night)} noturno
+          </span>
+        )}
+      </>
+    );
+  const tone = cell.type === 'rest' ? 'bg-surface-2' : cell.overtime > 0 ? 'bg-warn-soft' : 'bg-brand-soft';
+  if (!onToggle) return <td className={`${CELL} ${tone}${manual}`}>{content}{cell.manual && <span className="sr-only"> (ajuste manual)</span>}</td>;
   return (
-    <td className={`${CELL} ${overtime ? 'bg-warn-soft' : 'bg-brand-soft'}`}>
-      <span className="tabular block whitespace-nowrap font-semibold">{formatClock(cell.start)}–{formatClock(cell.end)}</span>
-      {overtime && <span className="mt-0.5 block text-[0.72rem] font-bold text-warn">+{formatDuration(cell.overtime)} hora extra</span>}
-      {cell.night > 0 && (
-        <span className="mt-0.5 flex items-center justify-center gap-1 text-[0.72rem] text-muted">
-          <Icon icon={faMoon} /> {formatDuration(cell.night)} noturno
-        </span>
-      )}
+    <td className={`${CELL} ${tone}${manual} p-0`}>
+      <button
+        type="button"
+        className="size-full min-h-12 cursor-pointer px-1.5 py-1.5 hover:bg-brand/10 focus-visible:outline-2 focus-visible:outline-brand"
+        onClick={onToggle}
+        aria-label={cell.manual ? 'Desfazer o ajuste deste dia' : cell.type === 'rest' ? 'Trocar a folga por trabalho' : 'Trocar o trabalho por folga'}
+      >
+        {content}
+      </button>
     </td>
   );
 }
@@ -39,7 +58,7 @@ function CoverageCell({ c }) {
   );
 }
 
-function WeekTable({ result, week, roleId }) {
+function WeekTable({ result, week, roleId, onToggle }) {
   const t = useFormText();
   const { schedule, startDate } = result;
   const roles = schedule.roles.filter(({ role }) => roleId === 'all' || role.id === roleId);
@@ -69,7 +88,9 @@ function WeekTable({ result, week, roleId }) {
               {schedule.employees.filter((e) => e.employee.roleId === role.id).map(({ employee, weeks }) => (
                 <tr key={employee.id}>
                   <th scope="row" className="border border-line px-2 py-1.5 text-left text-sm font-semibold">{employee.name || 'Sem nome'}</th>
-                  {weeks[week].map((cell, d) => <Cell key={d} cell={cell} />)}
+                  {weeks[week].map((cell, d) => (
+                    <Cell key={d} cell={cell} onToggle={onToggle && cell && ['work', 'rest'].includes(cell.type) ? () => onToggle(employee.id, week, d) : null} />
+                  ))}
                 </tr>
               ))}
               <tr>
@@ -84,11 +105,26 @@ function WeekTable({ result, week, roleId }) {
   );
 }
 
-export default function ScheduleGrid({ result }) {
+export default function ScheduleGrid({ result, data, set }) {
   const { schedule } = result;
   const [week, setWeek] = useState('0');
   const [roleId, setRoleId] = useState('all');
   const [printing, setPrinting] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const edits = Object.values(data?.overrides ?? {}).reduce((sum, days) => sum + Object.keys(days).length, 0);
+
+  // A click turns a work day into a rest day or back; clicking an edited day undoes the edit.
+  const toggle = (employeeId, w, d) => set((current) => {
+    const overrides = { ...(current.overrides ?? {}) };
+    const mine = { ...(overrides[employeeId] ?? {}) };
+    const key = `${w}-${d}`;
+    const cell = schedule.employees.find((e) => e.employee.id === employeeId)?.weeks[w]?.[d];
+    if (mine[key]) delete mine[key];
+    else mine[key] = cell?.type === 'work' ? 'rest' : 'work';
+    if (Object.keys(mine).length) overrides[employeeId] = mine;
+    else delete overrides[employeeId];
+    return { overrides };
+  });
 
   // Printing always shows every week of the cycle.
   useEffect(() => {
@@ -105,12 +141,27 @@ export default function ScheduleGrid({ result }) {
   const weeks = Array.from({ length: schedule.weeks }, (_, w) => w);
   const role = schedule.roles.some((r) => r.role.id === roleId) ? roleId : 'all';
   const current = week === 'all' || Number(week) < schedule.weeks ? week : '0';
-  const tables = (which) => (which === 'all' ? weeks : [Number(which)]).map((w) => <WeekTable key={w} result={result} week={w} roleId={role} />);
+  const tables = (which) => (which === 'all' ? weeks : [Number(which)]).map((w) => (
+    <WeekTable key={w} result={result} week={w} roleId={role} onToggle={editing && !printing ? toggle : null} />
+  ));
 
   if (printing) return <div className="grid gap-4">{tables('all')}</div>;
 
   return (
     <div className="grid gap-3">
+      {set && (
+        <div className="flex flex-wrap items-center gap-2 no-print">
+          <button type="button" className={`btn btn-sm ${editing ? 'btn-primary' : 'btn-ghost'}`} aria-pressed={editing} onClick={() => setEditing(!editing)}>
+            {editing ? 'Concluir ajustes' : 'Ajustar a escala à mão'}
+          </button>
+          {edits > 0 && (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => set({ overrides: {} })}>
+              Desfazer {edits === 1 ? 'o ajuste manual' : `os ${edits} ajustes manuais`}
+            </button>
+          )}
+          {editing && <p className="hint m-0">Clique num dia para trocar trabalho por folga ou folga por trabalho (no turno de costume). A conferência legal e a cobertura são refeitas na hora.</p>}
+        </div>
+      )}
       {schedule.roles.length > 1 && (
         <div className="max-w-xs no-print">
           <SelectField
@@ -133,12 +184,12 @@ export default function ScheduleGrid({ result }) {
       ) : (
         tables('0')
       )}
-      <Legend />
+      <Legend night={result.limits.night} />
     </div>
   );
 }
 
-function Legend() {
+function Legend({ night }) {
   const item = 'flex items-center gap-2';
   const swatch = 'inline-block size-4 rounded border border-line';
   return (
@@ -147,7 +198,8 @@ function Legend() {
       <li className={item}><span className={`${swatch} bg-warn-soft`} aria-hidden="true" /> Com hora extra</li>
       <li className={item}><span className={`${swatch} bg-surface-2`} aria-hidden="true" /> Folga</li>
       <li className={item}><span className={`${swatch} hatched`} aria-hidden="true" /> Fechado</li>
-      <li className={item}><Icon icon={faMoon} /> Horas no período noturno (22h às 5h)</li>
+      <li className={item}><span className={`${swatch} outline-2 outline-dashed outline-brand`} aria-hidden="true" /> Ajuste manual</li>
+      <li className={item}><Icon icon={faMoon} /> Horas no período noturno ({formatClock(night.startMinute)} às {formatClock(night.endMinute)})</li>
     </ul>
   );
 }

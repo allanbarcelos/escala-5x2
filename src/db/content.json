@@ -12,7 +12,7 @@
     "footerRepository": "Código-fonte no GitHub",
     "footerIssues": "Reportar um problema",
     "footerReview": "Regras revisadas em {{date}}",
-    "footerDevelopedBy": "Developed by",
+    "footerDevelopedBy": "Desenvolvido por",
     "severity_error": "Fora da lei",
     "severity_warning": "Atenção",
     "severity_info": "Para saber"
@@ -117,7 +117,7 @@
       "id": "transition42",
       "tone": "info",
       "title": "Transição: até 8h24 por dia",
-      "text": "Durante a 1ª etapa (até 15/12/2027), as 42 horas podem ser distribuídas em 5 dias de até **8h24**, sem hora extra pelos 24 minutos ([STF, ADIs 8041/8042](source:stf)). Há julgamento e regulamentação em andamento: confira se a sua convenção coletiva prevê outra distribuição."
+      "text": "Durante a 1ª etapa (até 15/12/2027), as 42 horas podem ser distribuídas em 5 dias de até **8h24**, sem hora extra pelos 24 minutos, por decisão cautelar do STF ainda sem referendo do plenário ([STF, ADIs 8041/8042](source:stf)). A EC 141 fala em 8 horas por dia, ampliáveis por acordo ou convenção coletiva: confira o que a sua convenção prevê."
     },
     {
       "id": "upcoming",
@@ -177,19 +177,19 @@
   "method": [
     {
       "title": "1. Demanda por dia",
-      "text": "Para cada função, multiplicamos o mínimo de pessoas ao mesmo tempo pelo número de turnos necessários para cobrir o horário de funcionamento. Ex.: loja aberta 12 horas com turnos de 8h24 + 1 h de intervalo precisa de 2 turnos por pessoa exigida."
+      "text": "Para cada função, multiplicamos o mínimo de pessoas ao mesmo tempo pelo número de turnos necessários para cobrir o horário de funcionamento. As faixas de horário informadas no passo de funcionamento (ex.: 3 pessoas no almoço) aumentam ou reduzem a demanda só naquela parte do dia. Feriados contam como dia fechado ou aberto, conforme você escolheu. Ex.: loja aberta 12 horas com turnos de 8h24 + 1 h de intervalo precisa de 2 turnos por pessoa exigida."
     },
     {
       "title": "2. Folgas",
-      "text": "Cada funcionário recebe os repousos da semana nos dias de menor movimento, respeitando dias indisponíveis, folga fixa e o rodízio de domingos. Depois trocamos folgas entre dias até não haver como cobrir mais."
+      "text": "Cada funcionário recebe os repousos da semana nos dias de menor movimento, respeitando dias indisponíveis, folga fixa, ausências e o rodízio de domingos (para as mulheres, um domingo a cada 15 dias). Ninguém trabalha mais de 6 dias seguidos, e o repouso semanal tem ao menos 35 horas (24 h de repouso mais as 11 h entre jornadas). Depois trocamos folgas entre dias até não haver como cobrir mais."
     },
     {
       "title": "3. Turnos",
-      "text": "No dia, as pessoas presentes são distribuídas em turnos que cobrem da abertura ao fechamento. Cada pessoa fica no mesmo turno durante o ciclo, o que garante as 11 horas entre jornadas."
+      "text": "No dia, as pessoas presentes são distribuídas em turnos que cobrem da abertura ao fechamento. Em regra, cada pessoa fica no mesmo turno durante o ciclo; quando trocar alguém de turno num dia economiza gente, a troca é feita, sempre com as 11 horas entre uma jornada e a seguinte. Entre 22h e 5h, a hora noturna reduzida (52min30s) entra no cálculo da jornada."
     },
     {
       "title": "4. Hora extra",
-      "text": "Se ainda faltar cobertura, calculamos quanta hora extra cobriria o buraco (até 2 horas por pessoa por dia), o custo estimado com adicional de 50% e quantas contratações eliminariam as horas extras."
+      "text": "Se ainda faltar cobertura, calculamos quanta hora extra cobriria o buraco (até 2 horas por pessoa por dia; nenhuma para menores de 18 anos), recalculando o intervalo quando a jornada passa de 6 horas, o custo estimado com adicional de 50% e quantas contratações eliminariam as horas extras."
     }
   ],
   "footer": "Ferramenta de apoio ao planejamento. Não substitui a convenção coletiva, o contador ou o advogado trabalhista. As regras da EC 141/2026 ainda estão sendo regulamentadas e podem mudar. Os dados que você digita ficam apenas no seu navegador e nunca são enviados a um servidor.",
@@ -197,13 +197,24 @@
     "restDays": "**{{name}}** tem só {{rest}} dia(s) de repouso na semana {{week}}; a lei exige {{required}}.",
     "dailyLimit": "**{{name}}** passa do limite diário de jornada em {{day}} da semana {{week}}.",
     "weeklyLimit": "**{{name}}** passa do limite semanal na semana {{week}}.",
-    "overtimeCap": "**{{name}}** faria mais de 2 horas extras em {{day}} da semana {{week}}.",
+    "overtimeCap": "**{{name}}** faria {{hours}} h extras em {{day}} da semana {{week}} (contando a hora noturna reduzida); o máximo são 2 h por dia.",
     "interShift": "**{{name}}** teria só {{hours}} h de descanso entre {{day}} (semana {{week}}) e o dia seguinte; o mínimo é 11 h.",
     "sunday": "**{{name}}** não tem folga no domingo ao menos a cada {{weeks}} semanas.",
     "unavailable": "**{{name}}** foi escalado(a) em {{day}}, marcado como indisponível.",
     "contractAboveLimit": "**{{name}}** tem contrato de {{hours}} h por semana, acima do limite de {{limit}} h. A escala usa {{limit}} h; o salário não pode ser reduzido.",
     "fewerDays": "**{{name}}** trabalha só {{worked}} dia(s) na semana {{week}} (o normal são {{workDays}}): os dias indisponíveis, o rodízio de domingos ou as 11 h entre jornadas não deixam mais. As horas contratadas que sobram não são usadas.",
     "noEmployees": "Ninguém cadastrado na função **{{role}}**.",
-    "uncovered": "**{{role}}**: {{minutes}} sem a quantidade mínima de pessoas em {{day}} da semana {{week}}, mesmo com hora extra."
+    "uncovered": "**{{role}}**: {{minutes}} sem a quantidade mínima de pessoas em {{day}} da semana {{week}}, mesmo com hora extra.",
+    "weeklyRest": "**{{name}}** descansa só {{hours}} h depois de {{day}} (semana {{week}}), com dia(s) de repouso no meio; o repouso semanal soma 24 h por dia de folga às 11 h entre jornadas, ou seja, {{required}} h (Súmula 110 do TST).",
+    "consecutiveDays": "**{{name}}** trabalha {{days}} dias seguidos (até {{day}} da semana {{week}}); o repouso deve vir até o {{limit}}º dia, senão é pago em dobro (OJ 410 da SDI-1 do TST).",
+    "breakShort": "**{{name}}** trabalha {{hours}} h em {{day}} da semana {{week}} com {{minutes}} min de intervalo; com essa jornada o intervalo mínimo é de {{required}} min (CLT, art. 71).",
+    "dailyTotal": "**{{name}}** passaria de {{limit}} h de trabalho em {{day}} da semana {{week}} ({{hours}} h com hora extra).",
+    "partTimeOvertime": "**{{name}}** tem contrato de tempo parcial ({{contract}} h) e faria {{hours}} h extras na semana {{week}}; o limite é {{limit}} h (CLT, art. 58-A: até 6 h para contratos de até 26 h, nenhuma acima disso).",
+    "minorNight": "**{{name}}** é menor de 18 anos e foi escalado(a) em horário noturno em {{day}} da semana {{week}} (CLT, art. 404).",
+    "minorOvertime": "**{{name}}** é menor de 18 anos e faria hora extra na semana {{week}} (CLT, art. 413).",
+    "alternatingRest": "**{{name}}** teria só {{hours}} h de descanso depois do plantão de {{day}} (semana {{week}}); na 12x36 o descanso é de 36 h.",
+    "shortPost": "**{{role}}**: o horário de abertura tem entre 12 e 24 horas, então os dois plantões de 12 h se sobrepõem no meio do dia. O 5x2 pode encaixar melhor nesse horário.",
+    "fixedRestIgnored": "**{{name}}** tem folga fixa, mas na 12x36 os dias de trabalho se alternam e a folga fixa não é usada. Use \"Indisponível\" para um dia em que a pessoa não pode trabalhar.",
+    "holidayWork": "{{count}} turno(s) caem em feriados nos próximos 12 meses. Pague o feriado trabalhado em dobro ou dê folga compensatória na mesma semana (Súmula 146 do TST); o custo em dobro já entra na conta. No comércio, abrir em feriado depende de convenção coletiva (Lei 10.101/2000, art. 6º-A)."
   }
 }

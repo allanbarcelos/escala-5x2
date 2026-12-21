@@ -40,14 +40,14 @@
       "title": "Portaria MTE nº 2.041/2026 — dois repousos de 24 horas e rodízio de domingos (comércio a cada 3 semanas, demais atividades a cada 4)",
       "short": "Portaria MTE 2.041/2026",
       "org": "Ministério do Trabalho e Emprego",
-      "url": "https://www.in.gov.br/consulta"
+      "url": "https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/legislacao/portarias-1/portarias-vigentes-3/Portaria2041de19denovembrode2026compiladaem11.12.26.pdf"
     },
     {
       "id": "portaria2141",
       "title": "Portaria MTE nº 2.141/2026 — escalas de quem trabalha longe da base (viagem longa, embarcados, mineração) e teleatendimento",
       "short": "Portaria MTE 2.141/2026",
       "org": "Ministério do Trabalho e Emprego",
-      "url": "https://www.in.gov.br/consulta"
+      "url": "https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/seguranca-e-saude-no-trabalho/sst-portarias/2026-1/portaria-mte-no-2-141-repouso-semanal-e-altera-nr-17.pdf"
     },
     {
       "id": "stf",
@@ -75,7 +75,7 @@
       "title": "NR-17, Anexo II — trabalho em teleatendimento/telemarketing: 6 horas por dia e 36 horas por semana, com pausas",
       "short": "NR-17, Anexo II",
       "org": "Ministério do Trabalho e Emprego",
-      "url": "https://www.gov.br/trabalho-e-emprego/pt-br"
+      "url": "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/norma-regulamentadora-no-17-nr-17"
     },
     {
       "id": "driversLaw",
@@ -120,6 +120,62 @@
       "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"
     },
     {
+      "id": "lei605",
+      "title": "Lei nº 605/1949, arts. 8º e 9º — trabalho em feriado só com folga em outro dia ou pagamento em dobro",
+      "short": "Lei 605/1949 (feriados)",
+      "org": "Presidência da República",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/l0605.htm"
+    },
+    {
+      "id": "sumula60",
+      "title": "Súmula 60 do TST, item II — cumprida a jornada no período noturno e prorrogada, o adicional noturno também incide sobre as horas prorrogadas",
+      "short": "Súmula 60 do TST",
+      "org": "Tribunal Superior do Trabalho",
+      "url": "https://www.tst.jus.br/pt/web/guest/sumulas"
+    },
+    {
+      "id": "sumula110",
+      "title": "Súmula 110 do TST — no regime de revezamento, as horas que invadem as 35 horas de descanso (repouso semanal de 24 horas mais o intervalo de 11 horas) são pagas como extras",
+      "short": "Súmula 110 do TST",
+      "org": "Tribunal Superior do Trabalho",
+      "url": "https://www.tst.jus.br/pt/web/guest/sumulas"
+    },
+    {
+      "id": "sumula146",
+      "title": "Súmula 146 do TST — trabalho em domingos e feriados sem folga compensatória é pago em dobro, sem prejuízo do repouso remunerado",
+      "short": "Súmula 146 do TST",
+      "org": "Tribunal Superior do Trabalho",
+      "url": "https://www.tst.jus.br/pt/web/guest/sumulas"
+    },
+    {
+      "id": "sumula172",
+      "title": "Súmula 172 do TST — horas extras habituais entram no cálculo do repouso semanal remunerado",
+      "short": "Súmula 172 do TST",
+      "org": "Tribunal Superior do Trabalho",
+      "url": "https://www.tst.jus.br/pt/web/guest/sumulas"
+    },
+    {
+      "id": "sumula437",
+      "title": "Súmula 437 do TST — intervalo para repouso e alimentação; cancelada pelo Pleno em 30/6/2025 e aplicável só a períodos anteriores à Reforma Trabalhista (Lei 13.467/2017)",
+      "short": "Súmula 437 do TST (cancelada)",
+      "org": "Tribunal Superior do Trabalho",
+      "url": "https://www.tst.jus.br/pt/web/guest/sumulas"
+    },
+    {
+      "id": "oj396",
+      "title": "OJ 396 da SDI-1 do TST — turnos ininterruptos de revezamento de 6 horas: salário-hora calculado com divisor 180",
+      "short": "OJ 396 da SDI-1",
+      "org": "Tribunal Superior do Trabalho",
+      "url": "https://www.tst.jus.br/livro-de-jurisprudencia-indice"
+    },
+    {
+      "id": "oj410",
+      "title": "OJ 410 da SDI-1 do TST — repouso semanal concedido depois do sétimo dia seguido de trabalho viola o art. 7º, XV, da Constituição e é pago em dobro",
+      "short": "OJ 410 da SDI-1",
+      "org": "Tribunal Superior do Trabalho",
+      "url": "https://www.tst.jus.br/livro-de-jurisprudencia-indice"
+    },
+    {
       "id": "mediador",
       "title": "Sistema Mediador — consulta de convenções e acordos coletivos registrados",
       "short": "Sistema Mediador",
@@ -129,7 +185,8 @@
   ],
   "groups": [
     { "title": "Fim da escala 6x1", "ids": ["ec141", "constitution", "decree13173", "portaria2041", "portaria2141", "stf"] },
-    { "title": "Jornada, intervalos e descansos", "ids": ["clt", "dsrLaw", "lei10101", "mediador", "minimumWage"] },
+    { "title": "Jornada, intervalos e descansos", "ids": ["clt", "dsrLaw", "lei605", "lei10101", "mediador", "minimumWage"] },
+    { "title": "Jurisprudência do TST", "ids": ["sumula60", "sumula110", "sumula146", "sumula172", "sumula437", "oj396", "oj410"] },
     { "title": "Regras de categorias", "ids": ["nr17", "driversLaw", "ruralLaw", "domesticLaw", "nursingLaw", "pharmacyLaw", "teachersLaw"] }
   ]
 }

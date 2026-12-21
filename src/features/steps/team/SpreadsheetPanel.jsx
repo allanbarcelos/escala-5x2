@@ -5,6 +5,7 @@ import { useFeedback } from '../../../hooks/useFeedback.js';
 import { useServices } from '../../../hooks/useServices.js';
 import { downloadFile } from '../../../lib/download.js';
 import { readXlsx, writeXlsx, XLSX_ACCEPT } from '../../../lib/xlsx.js';
+import { undoImport } from '../../wizard/undo.js';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -52,7 +53,9 @@ export default function SpreadsheetPanel({ data, setData, onReset }) {
     const before = data;
     setData(imported);
     setReport(result);
-    notify(`Planilha importada: ${result.employees} ${result.employees === 1 ? 'funcionário' : 'funcionários'}.`, { action: { label: 'Desfazer', run: () => { setData(before); setReport(null); } } });
+    notify(`Planilha importada: ${result.employees} ${result.employees === 1 ? 'funcionário' : 'funcionários'}.`, {
+      action: { label: 'Desfazer', run: () => { setData((now) => undoImport(before, imported, now)); setReport(null); } },
+    });
   });
 
   const eraseAll = async () => {
@@ -73,7 +76,7 @@ export default function SpreadsheetPanel({ data, setData, onReset }) {
         <div className="grid gap-1">
           <h3 id="sheet-title" className="m-0 text-lg">Prefere usar planilha do Excel?</h3>
           <p className="hint">
-            Baixe o modelo, preencha uma linha por funcionário e importe aqui. O modelo já vem com as funções e os horários deste passo e tem listas para escolher função, turno e folga. A planilha é lida no seu navegador e não é enviada a nenhum servidor.
+            Baixe o modelo, preencha uma linha por funcionário e importe aqui. O modelo já vem com as funções, os horários e os feriados que você informou e tem listas para escolher função, turno, folga e os demais campos. As colunas são lidas pelo título, então a ordem pode mudar. A planilha é lida no seu navegador e não é enviada a nenhum servidor.
           </p>
         </div>
       </div>
